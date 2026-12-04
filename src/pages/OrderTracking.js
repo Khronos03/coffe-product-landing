@@ -47,7 +47,9 @@ export default function OrderTracking() {
         return;
       }
       if (!res.ok) throw Object.assign(new Error(body.error || "No pudimos consultar el pedido."), { status: res.status });
-      setState({ loading: false, order: body, error: null });
+      // Una respuesta 200 sin la forma esperada (p. ej. HTML de un proxy) se trata como error, no como pedido.
+      if (!body || typeof body !== "object" || !body.code) throw new Error("No pudimos consultar el pedido.");
+      setState({ loading: false, order: { ...body, items: Array.isArray(body.items) ? body.items : [] }, error: null });
     } catch (err) {
       setState({ loading: false, order: null, error: err });
     }

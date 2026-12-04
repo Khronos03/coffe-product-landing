@@ -2,9 +2,10 @@
 
 import { useId, useState } from "react";
 import { GIFTS, SPECIAL_SERIES, formatCOP, imageFor, whatsappUrl } from "../../data/catalog";
-import { BuyButton, buildOrderMessage, focusField, grindLabelOf, GrindField, TearButton } from "./OrderStub";
+import { BuyButton, buildOrderMessage, focusField, grindLabelOf, GrindField, OutNotice, TearButton } from "./OrderStub";
 import { track } from "../../analytics";
 import { MIN_ONLINE, ONLINE_PAYMENTS, useCart } from "../../cart";
+import { useAvailability } from "../../availability";
 import { FiCheck } from "react-icons/fi";
 import { Perforation } from "./Security";
 
@@ -14,6 +15,9 @@ function MiniTicket({ item }) {
   const [grind, setGrind] = useState("");
   const [grindError, setGrindError] = useState(false);
   const cart = useCart();
+  const inCart = cart.count > 0;
+  const isOut = useAvailability();
+  const out = isOut(item.id);
   const [added, setAdded] = useState(false);
   const opt = item.options.find((o) => o.id === optId);
   const hasGrind = item.grind || (item.pair && item.pair.some((p) => p !== "drips"));
@@ -107,12 +111,19 @@ function MiniTicket({ item }) {
                       }}
                     />
                     <span className="chip-size">{o.label}</span>
+                    <span className="chip-price">{formatCOP(o.price)}</span>
                   </label>
                 ))}
               </div>
             </fieldset>
           ) : (
-            <p className="mini-single">{opt.label}</p>
+            // Una sola opción: el mismo chip, ya elegido, para que todas las tarjetas se lean igual
+            <div className="chips is-compact">
+              <p className="chip is-on is-static">
+                <span className="chip-size">{opt.label}</span>
+                <span className="chip-price">{formatCOP(opt.price)}</span>
+              </p>
+            </div>
           )}
 
           {hasGrind && (
@@ -128,6 +139,10 @@ function MiniTicket({ item }) {
             />
           )}
 
+          {out ? (
+            <OutNotice name={item.name} compact />
+          ) : (
+            <>
           <div className="mini-buy">
             <p className="mini-price" aria-live="polite">
               <span className="stub-amount">{formatCOP(opt.price)}</span>
@@ -135,6 +150,10 @@ function MiniTicket({ item }) {
             {online ? (
               <BuyButton className="is-compact" onBuy={onBuy}>
                 Pedir y pagar<span className="sr-only">: {item.name}</span>
+              </BuyButton>
+            ) : inCart ? (
+              <BuyButton className="is-compact" onBuy={onBuy}>
+                Sumar al pedido<span className="sr-only">: {item.name}</span>
               </BuyButton>
             ) : (
               <TearButton
@@ -148,14 +167,14 @@ function MiniTicket({ item }) {
             )}
           </div>
           <div className="mini-add-row">
-            {online ? (
+            {online || inCart ? (
               <TearButton
                 secondary
                 href={href}
                 onTorn={onTear}
                 trackData={{ source: "formatos", product: item.name, size: opt.label, grind: grindLabel, price: opt.price }}
               >
-                Pedir por WhatsApp<span className="sr-only">: {item.name}</span>
+                {online ? "Pedir por WhatsApp" : "Solo este por WhatsApp"}<span className="sr-only">: {item.name}</span>
               </TearButton>
             ) : (
               <button type="button" className="stub-add is-compact" onClick={onAdd}>
@@ -168,6 +187,8 @@ function MiniTicket({ item }) {
               </button>
             )}
           </div>
+            </>
+          )}
           {ONLINE_PAYMENTS && !online && (
             <p className="mini-note">Pago en línea desde {formatCOP(MIN_ONLINE)}: agrégalo a otro café o pídelo por WhatsApp.</p>
           )}

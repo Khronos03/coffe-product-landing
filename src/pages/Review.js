@@ -41,7 +41,8 @@ export default function Review() {
         return;
       }
       if (!res.ok) throw Object.assign(new Error(body.error || "No pudimos abrir el formulario."), { status: res.status });
-      setState({ loading: false, form: body, error: null });
+      if (!body || typeof body !== "object" || !body.code) throw new Error("No pudimos abrir el formulario.");
+      setState({ loading: false, form: { ...body, products: Array.isArray(body.products) ? body.products : [] }, error: null });
     } catch (err) {
       setState({ loading: false, form: null, error: err });
     }

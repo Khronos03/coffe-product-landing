@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import Home from "./pages/Home";
 import ConsentBanner from "./components/ConsentBanner";
 import { CartProvider } from "./cart";
+import ErrorBoundary from "./components/ErrorBoundary";
 
 const CoffeeRecipes = lazy(() => import("./pages/CoffeeRecipes"));
 const NotFound = lazy(() => import("./pages/NotFound"));
@@ -16,9 +17,12 @@ function App() {
   return (
     <BrowserRouter>
       <CartProvider>
+      <ErrorBoundary>
       <Suspense fallback={<div style={{ minHeight: '100vh' }} />}>
         <Routes>
           <Route path="/" element={<Home />} />
+          {/* Un enlace por lote para compartir y para buscadores: /cafe/honey, /cafe/geisha… */}
+          <Route path="/cafe/:lote" element={<Home />} />
           <Route path="/recetas-cafe" element={<CoffeeRecipes />} />
           <Route path="/privacidad" element={<Privacy />} />
           <Route path="/pedido/estado" element={<OrderStatus />} />
@@ -28,6 +32,7 @@ function App() {
           <Route path="*" element={<NotFound />} />
         </Routes>
       </Suspense>
+      </ErrorBoundary>
       <ConsentBanner />
       </CartProvider>
     </BrowserRouter>

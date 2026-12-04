@@ -96,6 +96,8 @@ function Sheet({ recipe, direction }) {
   const reduce = useReducedMotion();
   const temp = TEMP[recipe.temperature];
   const img = imageFor(recipe.id);
+  // Si la foto no carga, la hoja muestra el medallón del recetario en vez de un marco vacío con el alt.
+  const [brokenId, setBrokenId] = useState(null);
   const variants = reduce
     ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 } }
     : {
@@ -136,8 +138,14 @@ function Sheet({ recipe, direction }) {
           </div>
         </div>
 
-        <figure className="tal-photo">
+        <figure className={`tal-photo ${brokenId === recipe.id ? "is-missing" : ""}`}>
+          {brokenId === recipe.id ? (
+            <div className="tal-photo-missing" role="img" aria-label={`${recipe.name}: foto no disponible`}>
+              <Rosette className="tal-photo-rosette" />
+            </div>
+          ) : (
           <img
+            onError={() => setBrokenId(recipe.id)}
             src={img.src}
             srcSet={img.srcSet}
             sizes="(max-width: 767px) 92vw, (max-width: 1279px) 60vw, 720px"
@@ -146,6 +154,7 @@ function Sheet({ recipe, direction }) {
             height="524"
             decoding="async"
           />
+          )}
         </figure>
 
         <div className="tal-cols">
@@ -292,6 +301,7 @@ const CoffeeRecipes = () => {
                 </button>
               ))}
             </div>
+            <p className="tal-filters-note">Las que van frías o calientes cuentan en las dos.</p>
 
             <button
               type="button"

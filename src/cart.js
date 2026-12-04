@@ -26,7 +26,7 @@ const read = () => {
 };
 
 /** Tinta del billete de cada producto: la del lote; regalos y drips, el violeta de seguridad. */
-const LOT_INK = { honey: "honey", lavado: "lavado", natural: "natural", "pina-whisky": "pina" };
+const LOT_INK = { honey: "honey", lavado: "lavado", natural: "natural", "pina-whisky": "pina", geisha: "geisha" };
 export function inkOf(sku) {
   const [group, option] = sku.split(":");
   if (LOT_INK[group]) return LOT_INK[group];

@@ -26,7 +26,7 @@ export default function Resenas() {
           <h2 className="resenas-title" id="resenas-title">Lo dicen en su taza</h2>
           <p className="resenas-score">
             <strong>{avg}</strong>
-            <StarRow value={Math.round(data.average)} size={20} />
+            <StarRow value={data.average} size={20} />
             <span>
               {data.count} {data.count === 1 ? "reseña" : "reseñas"} de clientes
             </span>

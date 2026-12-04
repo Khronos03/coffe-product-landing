@@ -602,3 +602,37 @@
 .tal-index-item:active {
   transform: scale(0.98);
 }
+
+.tal-filters-note {
+  margin: 6px 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  opacity: 0.85;
+}
+
+/* Auditoría 2026-12-03: con texto grande la cabecera y los filtros envuelven; índice a 44 px */
+.tal-head {
+  flex-wrap: wrap;
+}
+.tal-index-item {
+  min-height: 44px;
+}
+.tal-filters {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.5em), 1fr));
+}
+.tal-filter {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.tal-photo-missing {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  color: var(--ink);
+}
+.tal-photo-rosette {
+  width: 38%;
+  height: auto;
+  opacity: 0.55;
+}

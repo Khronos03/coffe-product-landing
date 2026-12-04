@@ -8,14 +8,13 @@ import { IoLogoWhatsapp } from "react-icons/io";
 import { FiMail, FiArrowUp, FiArrowRight } from "react-icons/fi";
 import logo from "../../assets/logo-cumbre.webp";
 import { WHATSAPP_NUMBER, formatCOP, whatsappUrl } from "../../data/catalog";
-import { Microtext } from "./Security";
+import { FretBand, Microtext } from "./Security";
 import { trackAttrs } from "./OrderStub";
 import { openConsent } from "../../consent";
 import { ONLINE_PAYMENTS, useCart } from "../../cart";
 import CartPanel from "./CartPanel";
 
 const NAV = [
-  { href: "#serie", label: "Serie" },
   { href: "#proceso", label: "Proceso" },
   { href: "#finca", label: "Finca" },
   { href: "#especial", label: "Regalos" },
@@ -124,23 +123,28 @@ export function SiteHeader({ onHome = true, current = null, skipTo = "#serie-ped
   );
 }
 
-/** Barra fija en móvil cuando el desprendible del billete sale de la pantalla. */
+/**
+ * Barra fija en móvil mientras el precio y el botón del desprendible no están en pantalla:
+ * antes de llegar a ellos (en un teléfono quedan bajo el primer pantallazo) y después de pasarlos.
+ */
 export function MobileOrderBar({ serie, order }) {
   const [show, setShow] = useState(false);
+  const out = Boolean(order && order.out);
 
   useEffect(() => {
-    const target = document.getElementById("serie-pedido");
+    const wrap = document.getElementById("serie-pedido");
+    const target = (wrap && wrap.querySelector(".stub-price")) || wrap;
     const especial = document.getElementById("especial");
     if (!target || !("IntersectionObserver" in window)) return undefined;
-    let pastStub = false;
+    let stubHidden = false;
     let inFormats = false;
-    const update = () => setShow(pastStub && !inFormats);
+    const update = () => setShow(stubHidden && !inFormats);
     const io = new IntersectionObserver(
       ([entry]) => {
-        pastStub = !entry.isIntersecting && entry.boundingClientRect.top < 0;
+        stubHidden = !entry.isIntersecting;
         update();
       },
-      { threshold: 0 }
+      { threshold: 0, rootMargin: "0px 0px -72px 0px" }
     );
     io.observe(target);
     // En Formatos y regalos cada producto tiene su propio "Pedir": la barra no compite con ellos.
@@ -158,9 +162,10 @@ export function MobileOrderBar({ serie, order }) {
       io.disconnect();
       io2 && io2.disconnect();
     };
-  }, []);
+  }, [out]);
 
-  if (!order) return null;
+  // Agotado: la barra no ofrece pedirlo (el desprendible ya muestra el aviso)
+  if (!order || order.out) return null;
   // Sin molienda, el botón lleva al selector; con un pedido ya abierto, ofrece reabrirlo.
   const onClick = (e) => {
     if (!order.ready) {
@@ -170,15 +175,22 @@ export function MobileOrderBar({ serie, order }) {
     }
     order.markOpened();
   };
-  // Con pago en línea, la barra compra (agrega y abre el pedido) en vez de abrir WhatsApp.
-  const buyButton = ONLINE_PAYMENTS && (
+  // Con pago en línea, o con productos ya en el pedido, la barra suma este café y abre el pedido
+  // completo en vez de mandar a WhatsApp solo el café en pantalla.
+  const buyButton = (ONLINE_PAYMENTS || order.inCart > 0) && (
     <button
       type="button"
       className="order-bar-button"
       tabIndex={show ? 0 : -1}
       onClick={() => order.buy("barra_movil")}
     >
-      {order.ready ? "Pedir y pagar" : "Elegir molienda"}
+      {!order.ready
+        ? "Elegir molienda"
+        : ONLINE_PAYMENTS
+          ? "Pedir y pagar"
+          : order.thisInCart
+            ? `Enviar pedido (${order.inCart})`
+            : `Sumar al pedido (${order.inCart + 1})`}
       {order.ready ? <FiArrowRight aria-hidden="true" /> : null}
       <span className="sr-only">: {serie.name}</span>
     </button>
@@ -213,6 +225,7 @@ export function MobileOrderBar({ serie, order }) {
 export function RecetarioBand({ count }) {
   return (
     <section className="recetario" aria-labelledby="recetario-title">
+      <FretBand className="section-fret" kind="box" />
       <div className="recetario-inner">
         <h2 id="recetario-title" className="recetario-title">
           Recetario
@@ -248,6 +261,7 @@ export function SiteFooter({ onHome = true, sell = true }) {
   ]);
   return (
     <footer className={`site-footer ${sell ? "" : "is-quiet"}`} id="contacto">
+      <FretBand className="section-fret" kind="key" />
       <div className="site-footer-inner">
         {sell && (
         <div className="footer-cta">
