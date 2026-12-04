@@ -18,6 +18,10 @@ colors:
   pina-stock: "#f8d9d2"
   pina-ink: "#5a0f10"
   pina-ink2: "#1f3d6b"
+  geisha-field: "#2e2a24"
+  geisha-stock: "#f1ebdd"
+  geisha-ink: "#1e1a14"
+  geisha-ink2: "#8a6420"
   violet-field: "#4b3f8c"
   violet-stock: "#e6e2f3"
   violet-ink: "#211a4a"
@@ -171,7 +175,7 @@ components:
 
 **Creative North Star: "El billete de serie"**
 
-Cada lote de la finca es un impreso de seguridad numerado, y el pedido es su fracción desprendible. El sistema toma su gramática de la impresión de valores colombiana: rosetas de guilloche, campos de líneas onduladas, bordes de microtexto, numerales condensados enormes, etiquetas en versalitas expandidas, sellos de caucho y perforaciones con agujeros troquelados. Nada de eso es ilustración suelta; todo se dibuja como SVG ligero generado en código, para que el billete se vea completo aunque la red móvil sea lenta.
+Cada lote de la finca es un impreso de seguridad numerado, y el pedido es su fracción desprendible. El sistema toma su gramática de la impresión de valores colombiana: medallones y campos de trazos geométricos (los mismos de la etiqueta impresa), bordes de microtexto, numerales condensados enormes, etiquetas en versalitas expandidas, sellos de caucho y perforaciones con agujeros troquelados. Nada de eso es ilustración suelta; todo se dibuja como SVG ligero generado en código, para que el billete se vea completo aunque la red móvil sea lenta.
 
 El color funciona como en una imprenta de dos tintas. Cada proceso (Honey, Lavado, Natural, Piña-Whisky) es una familia de tinta con cuatro valores: el **campo** saturado que inunda la región, el **papel** (stock) teñido donde se imprime el billete, la **tinta** profunda del texto y una **segunda tinta** de contraste para los elementos de seguridad. Al cambiar de serie, la página entera cambia de tinta. El violeta de seguridad es la tinta institucional: formatos, finca y cierre.
 
@@ -183,7 +187,7 @@ La densidad es la de un documento impreso: campos rotulados en rejilla con filet
 - Numerales y nombres de lote en Big Shoulders Display, condensada y en mayúsculas.
 - Etiquetas en Archivo expandida (`wdth` 125) con tracking amplio.
 - La perforación separa información de pedido; el pedido se "desprende" hacia WhatsApp.
-- Texturas de seguridad (guilloche, ondas, microtexto) en SVG, siempre `aria-hidden`.
+- Texturas de seguridad (trazos geométricos, medallón, microtexto) en SVG, siempre `aria-hidden`.
 
 ## Colors
 
@@ -208,7 +212,7 @@ El sistema no tiene grises. Los neutros son siempre el papel y la tinta de la fa
 
 **La Regla del contraste de imprenta.** Toda familia nueva debe cumplir lo que cumplen las cinco actuales: papel sobre campo y campo sobre papel ≥ 5:1 (hoy 5,1–6,9:1), tinta sobre papel ≥ 10:1 (hoy 10,5–12,6:1) y segunda tinta sobre papel ≥ 6:1. Si una tinta nueva no lo alcanza, se oscurece el campo, no se aclara el texto.
 
-**La Regla de la segunda tinta.** `ink2` es solo para elementos de seguridad: microtexto, el filete doble bajo la línea del emisor, la curva intermedia de la roseta y los sellos. Nunca para texto de lectura ni para acciones.
+**La Regla de la segunda tinta.** `ink2` es solo para elementos de seguridad: microtexto, el filete doble bajo la línea del emisor, el anillo de cajas con punto del medallón y los sellos. Nunca para texto de lectura ni para acciones.
 
 ## Typography
 
@@ -236,7 +240,7 @@ El sistema no tiene grises. Los neutros son siempre el papel y la tinta de la fa
 
 El billete vive centrado sobre el campo de tinta, en un contenedor de 1280px; las secciones posteriores usan 1180px. El margen lateral es `clamp(16px, 4vw, 48px)` y las secciones respiran `clamp(64px, 10vw, 120px)` en vertical (el recetario, más corto, `clamp(48px, 7vw, 88px)`).
 
-- **Billete (≥ 1024px):** rejilla de tres columnas: cuerpo flexible, perforación vertical de 16px y desprendible de 300–360px. Dentro del cuerpo, copia y datos a la izquierda (1.25fr) y viñeta con la roseta y el empaque a la derecha (1fr).
+- **Billete (≥ 1024px):** rejilla de tres columnas: cuerpo flexible, perforación vertical de 16px y desprendible de 300–360px. Dentro del cuerpo, copia y datos a la izquierda (1.25fr) y viñeta con el medallón y el empaque a la derecha (1fr).
 - **Campos impresos:** rejilla de cuatro columnas con filetes horizontales al 30 % de tinta y separadores verticales al 18 %; un campo ancho ocupa toda la fila.
 - **Tablet (< 1024px):** el desprendible pasa debajo del cuerpo y la perforación se vuelve horizontal; los pasos del reverso pasan a 2 columnas.
 - **Móvil (< 768px):** el nombre y el número comparten fila con la viñeta reducida a 132px; los campos se compactan; el título del desprendible y el pie del billete se ocultan para que el botón de desprender quede visible en un teléfono de 390×844. Aparece una barra de pedido fija abajo cuando el desprendible sale de pantalla. Todo lo demás colapsa a una columna y la tabla de series se reorganiza en filas de rejilla.
@@ -251,7 +255,7 @@ Híbrido deliberado: el billete es papel apoyado sobre un campo, y es lo único 
 - **Mini billete** (`box-shadow: 0 20px 36px -24px rgba(0,0,0,0.6)`): billetes de formatos y regalos.
 - **Botón de desprender** (`box-shadow: 0 10px 18px -12px rgba(0,0,0,0.6)`, al pasar el cursor `0 14px 22px -12px` y `translateY(-2px)`): la única acción con relieve.
 - **Barra de pedido móvil** (`box-shadow: 0 12px 28px -8px rgba(0,0,0,0.45)`).
-- **Empaque recortado** (`filter: drop-shadow(0 18px 18px rgba(0,0,0,0.28))`): fotos de producto sin fondo dentro de la roseta.
+- **Empaque recortado** (`filter: drop-shadow(0 18px 18px rgba(0,0,0,0.28))`): fotos de producto sin fondo dentro del medallón.
 
 ### Named Rules
 **La Regla del único papel.** Solo los billetes (principal y mini), el botón de desprender y la barra de pedido proyectan sombra. Paneles, tablas, pestañas y chips son planos.
@@ -279,7 +283,7 @@ Esquinas apenas suavizadas, como papel cortado: 10px para el billete, 8px para m
 Cuatro pestañas de igual ancho sobre el campo, cada una con su número en display y una barra de 6px pintada con la tinta de su proceso (horizontal de 3px abajo en móvil). La activa se vuelve papel con texto en tinta. Cambiar de serie repinta todo el campo en 0.5s y desliza el contenido del billete como una página de libreta.
 
 ### Billete (contenedor firma)
-Papel con margen interior de 8px que deja un filete al 22 % de tinta como borde de impresión. Orden fijo: microtexto, línea del emisor (Cumbre Café · descriptor · Serie NN) con filete de 2px en segunda tinta, número de serie, nombre de lote, línea del lote, campos impresos, viñeta con roseta de guilloche y empaque, pie con microtexto. A la derecha (abajo en móvil), perforación y desprendible.
+Papel con margen interior de 8px que deja un filete al 22 % de tinta como borde de impresión. Orden fijo: microtexto, línea del emisor (Cumbre Café · descriptor · Serie NN) con filete de 2px en segunda tinta, número de serie, nombre de lote, línea del lote, campos impresos, viñeta con medallón de trazos y empaque, pie con microtexto. A la derecha (abajo en móvil), perforación y desprendible.
 
 ### Inputs / Campos
 - **Select:** papel, borde de tinta al 45 %, 48px, chevron dibujado con bordes de 2px en tinta. Sin apariencia nativa.
@@ -294,10 +298,21 @@ Para formatos y regalos, siempre en violeta: papel lila, código de serie en dis
 Marca de caucho: borde doble de 3px, display 900 en mayúsculas, giro negativo. Se usa en segunda tinta para certificar origen ("Lote de la finca · Mistrató · 1.950 m") y en campo para confirmar el envío del pedido.
 
 ### Talonario (recetario)
-Una hoja por receta, con la misma anatomía del billete: microtexto, línea de emisor en segunda tinta («Recetario · Hoja NN de 54»), serial gigante sobre roseta, foto con doble filete, ingredientes y pasos numerados, y un desprendible perforado que enlaza a `/#serie`. La temperatura decide la tinta: caliente = `honey`, fría = `natural`, fría o caliente = `lavado`; la página entera se re-entinta con la hoja. Índice lateral fijo (pestañas del talonario) con filtros por temperatura; en móvil el índice se abre con un botón y el paginador queda fijo al alcance del pulgar. Se pasa de hoja con flechas del teclado y cada hoja tiene su URL (`#id`).
+Una hoja por receta, con la misma anatomía del billete: microtexto, línea de emisor en segunda tinta («Recetario · Hoja NN de 54»), serial gigante sobre medallón, foto con doble filete, ingredientes y pasos numerados, y un desprendible perforado que enlaza a `/#serie`. La temperatura decide la tinta: caliente = `honey`, fría = `natural`, fría o caliente = `lavado`; la página entera se re-entinta con la hoja. Índice lateral fijo (pestañas del talonario) con filtros por temperatura; en móvil el índice se abre con un botón y el paginador queda fijo al alcance del pulgar. Se pasa de hoja con flechas del teclado y cada hoja tiene su URL (`#id`).
 
 ### Texturas de seguridad
-Roseta de guilloche (tres hipotrocoides y dos círculos, la curva central en segunda tinta), campo de ondas entrelazadas al 13 % de opacidad sobre el campo, y microtexto en Archivo 600 de 5.6px repetido. Siempre SVG generado, siempre decorativo y oculto a lectores de pantalla.
+Trazos geométricos, los mismos de la etiqueta impresa (`Security.js`), solo trazo y en la tinta del lote:
+
+- **Medallón** (reemplaza la roseta de guilloche): doble círculo, anillo de greca escalonada polar, anillo de cajas con punto en segunda tinta, doble chevrón, greca interior y tres rombos escalonados al centro.
+- **Terrazas** (`Terraces`): seis franjas apiladas como los niveles de una pirámide (espirales cuadradas, doble chevrón, cajas con punto, greca de llave, barras y arcos) con un filete entre cada una. Es un patrón SVG que se repite sin deformarse. Viven en bordes y fondos, nunca sobre el papel donde se leen los datos: sobre el campo de color en papel al 10 % (`WaveField`, que conserva el nombre, con una máscara que lo retira de detrás de las pestañas de lote para no bajar su contraste) y sobre fondos oscuros al 6 %.
+- **Franja** (`FretBand`): una sola fila de greca o cajas como borde superior de sección (finca, cierre y pie), trazo de 1,4 al 50 %.
+- **Aro de greca** (`FretRing`) en el borde interior de cada medallón del viaje, en lugar del filete interior.
+- En celular el medallón del billete no se dibuja: a 130 px es ruido; la bolsa va sola.
+
+**Excepción documentada: viñetas del viaje.** Las siete viñetas de "El viaje del café" son a color (rojo, verde, amarillo) porque copian las de la etiqueta impresa; es la única región con más de una tinta, aprobada por el productor. No se extiende a otras secciones.
+- Microtexto en Archivo 600 de 5.6px repetido.
+
+Sin figuras ni símbolos y sin atribuir los motivos a ningún pueblo: son geometría, como las líneas de un billete. Siempre SVG generado, siempre decorativo y oculto a lectores de pantalla.
 
 ## Do's and Don'ts
 

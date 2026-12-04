@@ -11,6 +11,7 @@ import { CheckoutError, openWompi, prepareCheckout } from "../../wompiClient";
 import { track } from "../../analytics";
 import { Perforation } from "./Security";
 import { ONLINE_METHODS } from "./OrderStub";
+import { useAvailability } from "../../availability";
 
 // Dos grupos cortos en vez de seis campos seguidos: quién eres y a dónde va.
 const GROUPS = [
@@ -176,6 +177,9 @@ export default function CartPanel() {
     }
   };
 
+  const isOut = useAvailability();
+  // Productos que se agotaron después de agregarlos: hay que quitarlos antes de enviar o pagar.
+  const outLines = cart.lines.filter((l) => isOut(l.sku));
   const waHref = whatsappUrl(cartMessage(cart.lines, cart.total));
   const canPayOnline = ONLINE_PAYMENTS && cart.total >= MIN_ONLINE;
   const errorCount = Object.values(errors).filter(Boolean).length;
@@ -214,6 +218,7 @@ export default function CartPanel() {
                       {l.product} <span>{l.option}</span>
                     </p>
                     {l.grindLabel && <p className="cart-line-grind">{l.grindLabel}</p>}
+                    {isOut(l.sku) && <p className="cart-line-out">Agotado: quítalo para enviar tu pedido.</p>}
                   </div>
                   <div className="cart-qty" role="group" aria-label={`Cantidad de ${l.product} ${l.option}`}>
                     <button type="button" onClick={() => (l.qty > 1 ? cart.setQty(i, l.qty - 1) : cart.remove(i))}>
@@ -244,6 +249,20 @@ export default function CartPanel() {
               <p className="cart-ship">+ envío, que pagas al recibir a la transportadora. Llega en 3 a 5 días hábiles.</p>
             </div>
 
+            {outLines.length > 0 ? (
+              <div className="cart-actions">
+                <p className="field-error" role="alert">
+                  <FiAlertCircle aria-hidden="true" className="field-error-icon" />
+                  <span>
+                    {outLines.length === 1 ? "Un producto se agotó" : `${outLines.length} productos se agotaron`}. Quítalos
+                    para enviar o pagar el pedido.
+                  </span>
+                </p>
+                <button type="button" className="cart-back" onClick={close}>
+                  Seguir eligiendo
+                </button>
+              </div>
+            ) : (
             <div className="cart-actions">
               {canPayOnline && (
                 <button type="button" className="cart-primary" onClick={toForm}>
@@ -280,6 +299,7 @@ export default function CartPanel() {
                 <p className="cart-note">El pago en línea es para pedidos desde {formatCOP(MIN_ONLINE)}.</p>
               )}
             </div>
+            )}
           </>
         ) : (
           <form className="cart-form" onSubmit={onPay} noValidate>

@@ -1,6 +1,7 @@
 // La finca: origen y familia, con la foto real de la cosecha en el marco de viñeta.
 
 import { ORIGIN } from "../../data/catalog";
+import { FretBand } from "./Security";
 import cosecha640 from "../../assets/finca/cosecha-640.webp";
 import cosecha960 from "../../assets/finca/cosecha-960.webp";
 import cosecha1280 from "../../assets/finca/cosecha-1280.webp";
@@ -20,6 +21,7 @@ const VIGNETTES = [
 export default function Finca() {
   return (
     <section className="finca" id="finca" aria-labelledby="finca-title">
+      <FretBand className="section-fret" kind="key" />
       <div className="finca-inner">
         <div className="finca-copy">
           <div className="finca-text">

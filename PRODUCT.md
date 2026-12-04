@@ -43,7 +43,7 @@ Una marca revendedora o tostadora urbana no puede reclamar con verdad los proces
 
 ## Capabilities and Constraints
 
-- **Stack:** React 18 (Create React App, `react-scripts` 5), Tailwind CSS 3, framer-motion, react-router-dom 6, react-icons. Rutas: `/` (landing de una sola página con anclas), `/recetas-cafe`, `/privacidad`, `/pedido/estado` (comprobante de pago), `/seguimiento/<clave>` (estado del pedido) y `/resena/<clave>` (reseña del pedido, con la misma clave) y `/emprende` (marca propia: café en bolsa sin marca con precio por volumen; en la portada solo una franja de entrada). Funciones de Vercel en `/api` para el pago (checkout, eventos de Wompi y estado), el seguimiento y las reseñas.
+- **Stack:** React 18 (Create React App, `react-scripts` 5), Tailwind CSS 3, framer-motion, react-router-dom 6, react-icons. Rutas: `/` (landing de una sola página con anclas), `/recetas-cafe`, `/privacidad`, `/pedido/estado` (comprobante de pago), `/seguimiento/<clave>` (estado del pedido) y `/resena/<clave>` (reseña del pedido, con la misma clave) y `/cafe/<lote>` (un enlace por lote para compartir: honey, lavado, natural, pina-whisky, geisha), `/emprende` (marca propia: café en bolsa sin marca con precio por volumen; en la portada solo una franja de entrada). Funciones de Vercel en `/api` para el pago (checkout, eventos de Wompi y estado), el seguimiento y las reseñas.
 - **Catálogo actual** (`src/pages/ProductInfo.js`), en presentaciones de 250, 350 y 454 g, todos con tostión media y vendidos molidos:
   - Proceso Honey: perfil panela y miel.
   - Proceso Lavado: perfil frutos rojos.
@@ -98,3 +98,8 @@ Material real disponible: fotografías del recetario (`public/recetario/`), rend
 3. **Verdad de origen, sin adornos.** Solo afirmaciones que el productor puede respaldar: finca, familia, altitud, años y procesos. Sin sellos ni cifras decorativas.
 4. **Precio directo sin abaratar la marca.** Precio accesible, percepción de especialidad.
 5. **Móvil primero.** La visita típica viene de redes en el celular.
+
+## Serie 05 · Geisha y productos agotados
+
+- **Geisha (Serie 05):** edición limitada, 250 g a $49.000 y 454 g (libra) a $95.000. No es de la finca: lote pequeño de Geisha lavado comprado en pergamino a otro productor; Cumbre lo trilla y lo tuesta (tostión media). La tienda lo dice así, sin atribuirlo a Mistrató. Tinta propia (carbón y oro viejo). Sin foto de la bolsa todavía: el medallón lleva "05 Geisha". Notas de taza pendientes de catación.
+- **Agotados:** el dueño pausa productos desde el panel (Tienda web). La tienda los muestra como "Agotado por ahora" con "Avísame por WhatsApp" y no deja pedirlos ni pagarlos; el cobro en línea también los rechaza. Si el panel no responde, la tienda vende todo normal.

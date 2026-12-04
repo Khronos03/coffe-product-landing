@@ -14,6 +14,8 @@
     "pina-whisky:250": { "code": "PW250", "product": "Café Piña-Whisky", "serial": "04", "option": "250 g", "price": 40000, "grind": true },
     "pina-whisky:350": { "code": "PW350", "product": "Café Piña-Whisky", "serial": "04", "option": "350 g", "price": 50000, "grind": true },
     "pina-whisky:454": { "code": "PW454", "product": "Café Piña-Whisky", "serial": "04", "option": "454 g", "price": 60000, "grind": true },
+    "geisha:250": { "code": "GE250", "product": "Café Geisha", "serial": "05", "option": "250 g", "price": 49000, "grind": true },
+    "geisha:454": { "code": "GE454", "product": "Café Geisha", "serial": "05", "option": "454 g", "price": 95000, "grind": true },
     "cuarteron:honey": { "code": "CUHO", "product": "Cuarterón 5 lb", "option": "5 lb · Honey", "price": 175000, "grind": true },
     "cuarteron:lavado": { "code": "CULA", "product": "Cuarterón 5 lb", "option": "5 lb · Lavado", "price": 175000, "grind": true },
     "drips:unidad": { "code": "DRU", "product": "Drips", "option": "Unidad", "price": 2500, "grind": false },

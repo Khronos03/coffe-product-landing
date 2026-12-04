@@ -60,7 +60,7 @@ export const SERIES = [
     lot: "Honey",
     // Distintivo de la serie: solo un lote lo lleva.
     badge: "El más pedido",
-    line: "El grano se seca con su propio mucílago.",
+    line: "El grano se seca con su propio mucílago, la miel del fruto.",
     perfil: "Panela y miel",
     notas: "Caña de azúcar, apanelado, dulzor natural",
     image: img(honey440, honey880),
@@ -140,6 +140,41 @@ export const SERIES = [
         "Fermentamos el café con piña de verdad, en nuestro propio beneficio: no es una infusión. Es el protocolo que diseñamos en la finca y el lote que solo puede salir de ella.",
       steps: null,
       ownProtocol: true,
+    },
+  },
+  {
+    // Edición limitada: no es de la finca. Lote pequeño comprado en pergamino a otro productor;
+    // lo trillamos y lo tostamos nosotros. En 250 g y 454 g. Notas de taza: pendientes de catación.
+    id: "geisha",
+    serial: "05",
+    ink: "geisha",
+    name: "Geisha",
+    lot: "Geisha",
+    limited: true,
+    line: "La variedad más buscada del café de especialidad, en una edición pequeña.",
+    origin: "Lote pequeño de otro productor, que trillamos y tostamos nosotros.",
+    issuer: "Edición limitada",
+    micro: "CUMBRE CAFÉ EDICIÓN LIMITADA SERIE 05 GEISHA LAVADO 250 G 454 G",
+    stamp: ["Edición limitada", "Serie 05 · Geisha lavado"],
+    perfil: "Edición limitada",
+    fields: [
+      ["Variedad", "Geisha"],
+      ["Proceso", "Lavado"],
+      ["Tostión", "Media"],
+      ["Bolsa", "250 / 454 g"],
+    ],
+    image: null,
+    imageAlt: "",
+    sizes: opts("geisha", ["250", "454"]),
+    protocol: {
+      summary:
+        "No es de nuestra finca: es un lote pequeño de Geisha lavado que compramos en pergamino a otro productor. Lo trillamos y lo tostamos nosotros, en tandas pequeñas, y se vende hasta que se acabe.",
+      steps: [
+        ["Lote elegido", "Geisha lavado, comprado en pergamino a otro productor."],
+        ["Trilla", "Lo trillamos nosotros justo antes de tostar."],
+        ["Tostión", "Tostión media, en tandas pequeñas."],
+        ["Molienda", "En grano o molido para tu método."],
+      ],
     },
   },
 ];

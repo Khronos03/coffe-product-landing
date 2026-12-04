@@ -1,17 +1,17 @@
 // Primera pantalla: un billete de la serie, a gran escala, con su desprendible.
 
 import { useRef } from "react";
-import { motion, useReducedMotion } from "framer-motion";
-import { ORIGIN, SERIES } from "../../data/catalog";
+import { ORIGIN, SERIES, formatCOP, whatsappUrl } from "../../data/catalog";
 import { Microtext, Perforation, Rosette, Star, WaveField } from "./Security";
 import OrderStub from "./OrderStub";
 import { StarRow } from "./Stars";
 import { formatAverage, useReviews } from "./useReviews";
 import { ONLINE_PAYMENTS } from "../../cart";
+import { useAvailability } from "../../availability";
 
 export default function SerieHero({ active, source = "pointer", onSelect, onOrderChange }) {
-  const reduce = useReducedMotion();
   const reviews = useReviews();
+  const isOut = useAvailability();
   const tabRefs = useRef([]);
   const serie = SERIES.find((s) => s.id === active);
   const index = SERIES.indexOf(serie);
@@ -28,22 +28,10 @@ export default function SerieHero({ active, source = "pointer", onSelect, onOrde
     tabRefs.current[next] && tabRefs.current[next].focus();
   };
 
-  // El lote nuevo entra de inmediato (sin esperar la salida del anterior).
-  // Teclado: cambio instantáneo. Movimiento reducido: solo opacidad.
-  // Se usa el string `transform` (no el atajo `x`) para que corra en el compositor.
-  const entry =
-    source === "keyboard"
-      ? { initial: false }
-      : reduce
-      ? { initial: { opacity: 0 }, animate: { opacity: 1, transition: { duration: 0.15, ease: "easeOut" } } }
-      : {
-          initial: { opacity: 0, transform: "translateX(12px)" },
-          animate: {
-            opacity: 1,
-            transform: "translateX(0px)",
-            transition: { duration: 0.22, ease: [0.16, 1, 0.3, 1] },
-          },
-        };
+  // El lote nuevo entra de inmediato (sin esperar la salida del anterior), con una animación CSS
+  // keyed por lote (antes framer-motion: 40 KB gz en la home por una sola entrada).
+  // Teclado: cambio instantáneo. Movimiento reducido: solo opacidad (en billete.css).
+  const entering = source !== "keyboard";
 
   return (
     <section className="serie-field" id="serie" aria-label="Serie de lotes">
@@ -62,12 +50,20 @@ export default function SerieHero({ active, source = "pointer", onSelect, onOrde
               aria-selected={s.id === active}
               aria-controls="billete-panel"
               tabIndex={s.id === active ? 0 : -1}
-              className="serie-tab"
+              className={`serie-tab ${isOut(s.id) ? "is-out" : ""}`}
               data-ink={s.ink}
               onClick={(e) => onSelect(s.id, e.detail === 0 ? "keyboard" : "pointer")}
             >
               <span className="serie-tab-num">{s.serial}</span>
-              <span className="serie-tab-name">{s.name}</span>
+              <span className="serie-tab-text">
+                <span className="serie-tab-name">{s.name}</span>
+                <span className="serie-tab-meta">
+                  {isOut(s.id) ? "Agotado por ahora" : `${s.perfil} · ${formatCOP(s.sizes[0].price)}`}
+                </span>
+                {isOut(s.id) && (
+                  <span className="serie-tab-out">, agotado</span>
+                )}
+              </span>
               {s.badge && (
                 <>
                   <Star className="serie-tab-star" />
@@ -80,19 +76,22 @@ export default function SerieHero({ active, source = "pointer", onSelect, onOrde
 
         <article className="billete" id="billete-panel" role="tabpanel" aria-labelledby={`tab-${serie.id}`}>
           <div className="billete-body">
-            <Microtext className="billete-micro" text="CUMBRE CAFÉ MISTRATÓ RISARALDA 1950 MSNM CASTILLO" />
+            <Microtext className="billete-micro" text={serie.micro || "CUMBRE CAFÉ MISTRATÓ RISARALDA 1950 MSNM CASTILLO"} />
             <div className="billete-issuer">
               <span>Cumbre Café</span>
-              <span className="billete-issuer-mid">Café de especialidad de la finca</span>
+              <span className="billete-issuer-mid">{serie.issuer || "Café de especialidad de la finca"}</span>
               <span>Serie {serie.serial}</span>
             </div>
 
-            <motion.div className="billete-main" key={serie.id} {...entry}>
+            <div className={`billete-main ${entering ? "is-entering" : ""}`} key={serie.id}>
                 <div className="billete-copy">
                   <div className="billete-serial-row">
                     <p className="billete-serial" aria-hidden="true">
                       {serie.serial}
                     </p>
+                    {serie.limited && (
+                      <p className="billete-badge is-limited">Edición limitada</p>
+                    )}
                     {serie.badge && (
                       <p className="billete-badge">
                         <Star className="billete-badge-star" />
@@ -106,14 +105,19 @@ export default function SerieHero({ active, source = "pointer", onSelect, onOrde
                     {serie.lot}
                   </h1>
                   <p className="billete-line">{serie.line}</p>
+                  <p className="billete-origin">
+                    {serie.origin ||
+                      "De nuestra finca familiar en Mistrató, Risaralda: lo vendemos directo, sin intermediarios."}
+                  </p>
 
                 </div>
 
-                <div className="billete-vignette">
+                <div className={`billete-vignette ${serie.image ? "" : "is-bare"}`}>
                   <Rosette className="billete-rosette" />
                   <span className="stamp stamp-mini" aria-hidden="true">
-                    Lote de la finca
+                    {serie.stamp ? serie.stamp[0] : "Lote de la finca"}
                   </span>
+                  {serie.image ? (
                   <img
                     className="billete-pack"
                     src={serie.image.src}
@@ -125,49 +129,64 @@ export default function SerieHero({ active, source = "pointer", onSelect, onOrde
                     fetchpriority="high"
                     decoding="async"
                   />
+                  ) : (
+                    // Sin foto de la bolsa todavía: el medallón lleva el número de la serie
+                    <span className="billete-vignette-mark" aria-hidden="true">
+                      <span>{serie.serial}</span>
+                      {serie.lot}
+                    </span>
+                  )}
                 </div>
                 <div className="billete-specs">
                     <dl className="billete-fields">
-                      <div>
-                        <dt>Perfil</dt>
-                        <dd>{serie.perfil}</dd>
-                      </div>
-                      <div>
-                        <dt>Variedad</dt>
-                        <dd>{ORIGIN.variedad}</dd>
-                      </div>
-                      <div>
-                        <dt>Altitud</dt>
-                        <dd>{ORIGIN.altitud}</dd>
-                      </div>
-                      <div>
-                        <dt>Tostión</dt>
-                        <dd>Media</dd>
-                      </div>
-                      <div className="is-wide">
-                        <dt>Notas</dt>
-                        <dd>{serie.notas}</dd>
-                      </div>
+                      {(
+                        serie.fields || [
+                          ["Perfil", serie.perfil],
+                          ["Variedad", ORIGIN.variedad],
+                          ["Altitud", ORIGIN.altitud],
+                          ["Tostión", "Media"],
+                        ]
+                      ).map(([dt, dd]) => (
+                        <div key={dt}>
+                          <dt>{dt}</dt>
+                          <dd>{dd}</dd>
+                        </div>
+                      ))}
+                      {serie.notas && (
+                        <div className="is-wide">
+                          <dt>Notas</dt>
+                          <dd>{serie.notas}</dd>
+                        </div>
+                      )}
                     </dl>
                     <p className="billete-links">
-                      {reviews && (
+                      {reviews && !serie.limited && (
                         <a className="billete-reviews" href="#resenas">
-                          <StarRow value={Math.round(reviews.average)} size={15} />
+                          <StarRow value={reviews.average} size={15} />
                           <span>
-                            {formatAverage(reviews.average)} · {reviews.count} reseñas
+                            {formatAverage(reviews.average)} · {reviews.count} reseñas de la tienda
                           </span>
                         </a>
                       )}
                       <a className="billete-more" href="#proceso">
                         Cómo se hace este café
                       </a>
+                      <a
+                        className="billete-more"
+                        href={whatsappUrl(["¡Hola, Cumbre Café! ¿Me ayudan a elegir mi café?", "Lo preparo en: "])}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        data-source="ayuda_elegir"
+                      >
+                        ¿No sabes cuál? Te ayudamos
+                      </a>
                     </p>
                 </div>
-            </motion.div>
+            </div>
 
             <div className="billete-foot">
-              <span>{ORIGIN.finca}</span>
-              <span>Venta directa del productor</span>
+              <span>{serie.limited ? "Tostado por Cumbre Café" : ORIGIN.finca}</span>
+              <span>{serie.limited ? "Hasta agotar existencias" : "Venta directa del productor"}</span>
             </div>
             <Microtext className="billete-micro" text={`CAFÉ DE ORIGEN COLOMBIANO ${ONLINE_PAYMENTS ? "PAGO EN LÍNEA O POR WHATSAPP" : "PEDIDOS POR WHATSAPP"} ENVÍO A TODA COLOMBIA`} />
           </div>

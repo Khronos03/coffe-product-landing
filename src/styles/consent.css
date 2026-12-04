@@ -109,6 +109,28 @@
   }
   .consent-text {
     font-size: 0.8125rem;
+    line-height: 1.4;
+  }
+  /* Talón compacto en celular: sin título visible (sigue nombrando la región) y con menos aire,
+     para no tapar el precio ni el botón de pedir */
+  .consent-title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .consent {
+    gap: 6px;
+    padding: 10px 12px 12px;
+  }
+  .consent-actions {
+    margin-top: 2px;
+  }
+  .consent-btn {
+    min-height: 44px;
+    font-size: 0.875rem;
   }
 }
 

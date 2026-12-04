@@ -8,6 +8,7 @@ import { GRIND_OPTIONS, ORDER_TERMS, formatCOP, whatsappUrl } from "../../data/c
 import { readDraft, readPending, writeDraft, writePending } from "./orderMemory";
 import { track } from "../../analytics";
 import { ONLINE_PAYMENTS, useCart } from "../../cart";
+import { useAvailability } from "../../availability";
 
 export function buildOrderMessage({ product, serial, details, sizeLabel, grindLabel, price }) {
   const lines = ["¡Hola, Cumbre Café! Quiero hacer este pedido:", `• ${product}${serial ? ` (lote ${serial})` : ""}`];
@@ -52,6 +53,34 @@ export function BuyButton({ onBuy, children, className = "" }) {
       <span>{children}</span>
       <FiArrowRight aria-hidden="true" className="tear-button-icon is-trailing" />
     </button>
+  );
+}
+
+/**
+ * Producto pausado en el panel: no se puede pedir ni pagar. Se ofrece el aviso por WhatsApp,
+ * sin prometer fechas. Compartido con los mini billetes.
+ */
+export function OutNotice({ name, limited = false, compact = false }) {
+  return (
+    <div className={`stub-out ${compact ? "is-compact" : ""}`} role="status">
+      <p className="stub-out-title">{limited ? "Edición agotada" : "Agotado por ahora"}</p>
+      <p className="stub-out-text">
+        {limited
+          ? "Se vendieron todas las bolsas de esta edición. Escríbenos y te contamos cuando llegue otra."
+          : "Por ahora no tenemos este café. Escríbenos y te avisamos cuando vuelva."}
+      </p>
+      <a
+        className={compact ? "wa-alt" : "tear-button is-quiet"}
+        href={whatsappUrl([`¡Hola, Cumbre Café! Avísenme cuando vuelva ${name}.`])}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-source="agotado"
+        data-product={name}
+      >
+        <IoLogoWhatsapp aria-hidden="true" className={compact ? undefined : "tear-button-icon"} />
+        <span>Avísame cuando vuelva</span>
+      </a>
+    </div>
   );
 }
 
@@ -135,6 +164,9 @@ export default function OrderStub({ serie, idPrefix = "stub", onOrderChange }) {
   const viaPointer = useRef(false);
   const formRef = useRef(null);
   const cart = useCart();
+  const inCart = cart.count > 0;
+  const isOut = useAvailability();
+  const out = isOut(serie.id);
   const [added, setAdded] = useState(null);
 
   // Al cambiar de serie se conserva el tamaño elegido si existe.
@@ -143,6 +175,8 @@ export default function OrderStub({ serie, idPrefix = "stub", onOrderChange }) {
   }, [serie, sizeId]);
 
   const size = serie.sizes.find((s) => s.id === sizeId) || serie.sizes[0];
+  // ¿Este café, con esta molienda, ya está en el pedido? Entonces "pedir" solo abre el pedido.
+  const thisInCart = cart.lines.some((l) => l.sku === `${serie.id}:${size.id}` && (l.grind || null) === (grind || null));
   const grindLabel = grindLabelOf(grind);
   const ready = Boolean(grindLabel);
   const href = ready
@@ -216,9 +250,12 @@ export default function OrderStub({ serie, idPrefix = "stub", onOrderChange }) {
         markOpened,
         requestGrind,
         buy,
+        inCart: cart.count,
+        thisInCart,
+        out,
         track: { product: `Café ${serie.name}`, size: size.label, grind: grindLabel, price: size.price },
       });
-  }, [size, grindLabel, href, ready, status, onOrderChange, markOpened, requestGrind, buy, serie.name]);
+  }, [size, grindLabel, href, ready, status, onOrderChange, markOpened, requestGrind, buy, serie.name, cart.count, thisInCart, out]);
 
   const clearPending = () => {
     writePending(null);
@@ -280,6 +317,10 @@ export default function OrderStub({ serie, idPrefix = "stub", onOrderChange }) {
           Tu pedido
         </h2>
 
+        {out ? (
+          <OutNotice name={serie.name} limited={serie.limited} />
+        ) : (
+          <>
         <fieldset
           className="stub-sizes"
           onPointerDown={() => (viaPointer.current = true)}
@@ -314,6 +355,11 @@ export default function OrderStub({ serie, idPrefix = "stub", onOrderChange }) {
 
         {ONLINE_PAYMENTS ? (
           <BuyButton onBuy={() => buy()}>Pedir y pagar</BuyButton>
+        ) : inCart ? (
+          // Con productos en el pedido, "pedir" significa enviarlo completo: se suma este café y se abre.
+          <BuyButton onBuy={() => buy("sumar_pedido")}>
+            {thisInCart ? `Ver y enviar pedido (${cart.count})` : `Sumar y ver pedido (${cart.count + 1})`}
+          </BuyButton>
         ) : (
           <TearButton
             href={href}
@@ -325,33 +371,39 @@ export default function OrderStub({ serie, idPrefix = "stub", onOrderChange }) {
         )}
 
         <div className="stub-add-row">
-          {!ONLINE_PAYMENTS && (
+          {!ONLINE_PAYMENTS && !inCart && (
             <button type="button" className="stub-add" onClick={onAdd}>
               Agregar al pedido
             </button>
           )}
-          {ONLINE_PAYMENTS && (
+          {(ONLINE_PAYMENTS || inCart) && (
             <TearButton
               secondary
               href={href}
               onTorn={onTear}
               trackData={{ source: "desprendible", product: `Café ${serie.name}`, size: size.label, grind: grindLabel, price: size.price }}
             >
-              Pedir por WhatsApp
+              {inCart && !ONLINE_PAYMENTS ? "Pedir solo este café por WhatsApp" : "Pedir por WhatsApp"}
             </TearButton>
           )}
           <span className="stub-added" role="status" aria-live="polite">
             {added === "ok" && (
               <>
-                <FiCheck aria-hidden="true" /> Agregado.{" "}
+                <FiCheck aria-hidden="true" /> Agregado al pedido
+              </>
+            )}
+            {added === "full" && (
+              <>
+                Tu pedido ya tiene 8 productos distintos.{" "}
                 <button type="button" className="stub-added-link" onClick={cart.open}>
-                  Ver pedido ({cart.count})
+                  Ver y enviar el pedido
                 </button>
               </>
             )}
-            {added === "full" && "Tu pedido ya tiene 8 productos distintos."}
           </span>
         </div>
+          </>
+        )}
 
         <dl className="stub-terms">
           {ONLINE_PAYMENTS ? (
@@ -437,13 +489,13 @@ export default function OrderStub({ serie, idPrefix = "stub", onOrderChange }) {
           <p className="stub-note">
             {ONLINE_PAYMENTS
               ? "Pagas el café en línea y el envío al recibir, directamente a la transportadora. ¿Dudas? Escríbenos al "
-              : "Te confirmamos disponibilidad y costo de envío por WhatsApp. ¿Sin WhatsApp aquí? Escríbenos al "}
+              : "Te confirmamos disponibilidad y costo de envío por WhatsApp. ¿No tienes WhatsApp en este equipo? Llámanos o escríbenos al "}
             <span className="nowrap">+57 321 636 3596</span>.
           </p>
         )}
         <p className="stamp stamp-rest" aria-hidden="true">
-          Lote de la finca
-          <span>Mistrató · 1.950 m</span>
+          {serie.stamp ? serie.stamp[0] : "Lote de la finca"}
+          <span>{serie.stamp ? serie.stamp[1] : "Mistrató · 1.950 m"}</span>
         </p>
       </form>
     </div>

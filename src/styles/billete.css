@@ -22,6 +22,11 @@
   --pina-stock: #f8d9d2;
   --pina-ink: #5a0f10;
   --pina-ink2: #1f3d6b;
+  /* Serie 05 Geisha (edición limitada): carbón y papel cálido, segunda tinta en oro viejo */
+  --geisha-field: #2e2a24;
+  --geisha-stock: #f1ebdd;
+  --geisha-ink: #1e1a14;
+  --geisha-ink2: #8a6420;
   /* Violeta de seguridad: formatos, finca y cierre */
   --violet-field: #4b3f8c;
   --violet-stock: #e6e2f3;
@@ -76,6 +81,13 @@
 }
 
 /* Violeta de seguridad como tinta de página completa (404, privacidad), con rojo de anulación */
+.bt[data-ink="geisha"],
+.bt [data-ink="geisha"] {
+  --field: var(--geisha-field);
+  --stock: var(--geisha-stock);
+  --ink: var(--geisha-ink);
+  --ink2: var(--geisha-ink2);
+}
 .bt[data-ink="violet"],
 .bt [data-ink="violet"] {
   --field: var(--violet-field);
@@ -93,6 +105,96 @@
 .bt ::selection {
   background: var(--ink);
   color: var(--stock);
+}
+
+/* Base de elementos (antes en index.css, retirado en la crítica 2026-12-03).
+   Conserva medidas y márgenes que el billete daba por hechos; el color sale siempre de la tinta. */
+:where(.bt) h1,
+:where(.bt) h2,
+:where(.bt) h3,
+:where(.bt) h4,
+:where(.bt) h5,
+:where(.bt) h6 {
+  margin: 0;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+:where(.bt) h1 {
+  font-size: clamp(2rem, 5vw, 4rem);
+  font-weight: 900;
+  letter-spacing: -0.03em;
+}
+:where(.bt) h2 {
+  font-size: clamp(1.75rem, 4vw, 3rem);
+  letter-spacing: -0.025em;
+}
+:where(.bt) h3 {
+  font-size: clamp(1.25rem, 2.5vw, 1.75rem);
+  font-weight: 700;
+}
+:where(.bt) h4 {
+  font-size: clamp(1.1rem, 2vw, 1.35rem);
+  font-weight: 700;
+}
+:where(.bt) h5,
+:where(.bt) h6 {
+  font-size: 1rem;
+  font-weight: 700;
+}
+:where(.bt) p {
+  margin: 0;
+}
+:where(.bt) a {
+  text-decoration: none;
+  transition: color 0.2s var(--ease-out);
+}
+:where(.bt) button {
+  cursor: pointer;
+  border: none;
+  font-family: inherit;
+}
+:where(.bt) label {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 500;
+  margin-bottom: 0.375rem;
+}
+:where(.bt) table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+:where(.bt) th {
+  font-weight: 600;
+  font-size: 0.8125rem;
+  padding: 0.75rem 1rem;
+  text-align: left;
+  border-bottom: 1.5px solid color-mix(in srgb, currentColor 25%, transparent);
+}
+:where(.bt) td {
+  padding: 0.875rem 1rem;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 15%, transparent);
+  vertical-align: middle;
+}
+:where(.bt) tr:last-child td {
+  border-bottom: none;
+}
+:where(.bt) code {
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 0.9em;
+  padding: 0.15em 0.4em;
+  border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+  border-radius: 4px;
+}
+:where(.bt) input,
+:where(.bt) textarea,
+:where(.bt) select {
+  padding: 0.625rem 0.875rem;
+  border: 1.5px solid color-mix(in srgb, currentColor 35%, transparent);
+  border-radius: 0.625rem;
+  background: var(--stock);
+  color: var(--ink);
 }
 
 /* Neutraliza los estilos globales heredados (index.css) dentro de la home */
@@ -309,7 +411,7 @@
   width: 100%;
   height: 100%;
   color: var(--stock);
-  opacity: 0.13;
+  opacity: 0.1;
   pointer-events: none;
 }
 
@@ -4105,5 +4207,487 @@ button.order-bar-button {
 @media (min-width: 768px) {
   .recetario-inner {
     grid-template-columns: minmax(0, 15rem) minmax(0, 1fr) auto;
+  }
+}
+
+/* ==========================================================================
+   Trazos geométricos (los de la etiqueta impresa)
+   Greca escalonada, chevrones, cajas con punto, espirales, barras y arcos, apilados como terrazas.
+   Solo trazo, en la tinta del lote y muy claros: textura de billete, nunca protagonistas.
+   ========================================================================== */
+.field-terraces {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+/* Sobre fondos oscuros: papel al 6 % */
+.field-terraces {
+  color: var(--stock);
+  opacity: 0.06;
+}
+.reverso {
+  position: relative;
+  overflow: hidden;
+}
+.reverso-inner {
+  position: relative;
+}
+/* Franja de greca como borde de sección: pegada arriba, con trazo de verdad */
+.section-fret {
+  display: block;
+  position: absolute;
+  top: 10px;
+  left: 0;
+  width: 100%;
+  color: currentColor;
+  opacity: 0.5;
+  pointer-events: none;
+}
+.finca,
+.recetario,
+.site-footer {
+  position: relative;
+}
+/* El viaje: aro de greca dentro de cada medallón (reemplaza el filete interior) */
+.viaje-medal {
+  overflow: visible;
+}
+.viaje-ring {
+  position: absolute;
+  inset: 2px;
+  width: calc(100% - 4px);
+  height: calc(100% - 4px);
+  color: color-mix(in srgb, var(--ink) 45%, transparent);
+  pointer-events: none;
+}
+.viaje-inner {
+  position: relative;
+}
+.viaje-route-wrap {
+  position: relative;
+}
+/* El aro va pegado al borde y el dibujo se achica un poco: aire entre la greca y la viñeta */
+.viaje-medal .viaje-art {
+  width: 76%;
+  height: 76%;
+}
+.viaje-route {
+  position: relative;
+}
+
+/* El aro de greca ocupa el lugar del filete interior del medallón: queda solo el borde en tinta */
+.viaje-medal {
+  box-shadow: 0 0 0 1.5px var(--ink) inset;
+}
+/* Los trazos del campo no pasan detrás de las pestañas de lote: los nombres conservan su contraste */
+.serie-field > .field-waves {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, transparent 96px, #000 132px);
+  mask-image: linear-gradient(to bottom, transparent 0, transparent 96px, #000 132px);
+}
+@media (max-width: 767px) {
+  .serie-field > .field-waves {
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, transparent 70px, #000 100px);
+    mask-image: linear-gradient(to bottom, transparent 0, transparent 70px, #000 100px);
+  }
+  /* En celular la bolsa va sola: sin medallón ni sello encima; el sello vuelve al desprendible */
+  .billete-rosette,
+  .stamp.stamp-mini {
+    display: none;
+  }
+  .stamp.stamp-rest {
+    display: grid;
+    margin: 12px 4px 4px auto;
+  }
+}
+
+/* ── Crítica 2026-12 · diseño ─────────────────────────────────────────── */
+/* F3: quién lo produce, a tamaño de lectura bajo la línea del lote */
+.billete-origin {
+  margin: 0;
+  max-width: 46ch;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: color-mix(in srgb, var(--ink) 86%, var(--stock));
+}
+/* F6: el pie del billete queda abajo, sin papel vacío debajo */
+.billete-body .billete-foot {
+  margin-top: auto;
+}
+/* F9: cada pestaña anuncia su perfil y su precio desde (solo donde caben) */
+.serie-tab-text {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+.serie-tab-meta {
+  display: none;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 0.75rem;
+  font-weight: 600;
+  opacity: 0.88;
+}
+@media (min-width: 1100px) {
+  .serie-tab-meta {
+    display: block;
+  }
+  .serie-tab {
+    align-items: center;
+  }
+}
+/* F11: "Agregado. Ver pedido" en una sola línea con su ícono */
+.stub-added {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 6px;
+}
+.stub-added > svg {
+  flex: none;
+}
+.stub-added-link {
+  white-space: nowrap;
+}
+/* F18: el error de molienda usa la tinta principal (la segunda es solo de seguridad) */
+.field-error {
+  border-color: var(--ink);
+  background: color-mix(in srgb, var(--ink) 8%, var(--stock));
+}
+.field-error-icon {
+  color: var(--ink);
+}
+.stub-field.has-error select {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ink) 22%, transparent);
+}
+/* F10: tarjetas de formatos y regalos alineadas arriba, perforación a la misma altura */
+.mini-body {
+  align-items: start;
+}
+.mini-ticket {
+  height: 100%;
+}
+/* F19: chip de opción única, igual a los demás pero sin selección */
+.chip.is-static {
+  margin: 0;
+  cursor: default;
+}
+.chips.is-compact .chip-price {
+  font-size: 0.75rem;
+  opacity: 0.9;
+}
+/* Zona táctil de 44 px en los botones compactos */
+.stub-add.is-compact {
+  min-height: 44px;
+}
+/* F23: el puntaje bajo el título y la etiqueta como texto, sin caja */
+@media (min-width: 768px) {
+  .resenas-head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .resenas-score {
+    margin-left: 0;
+  }
+}
+.resena-tag {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  opacity: 0.8;
+}
+/* F30: sin palabras sueltas al final del párrafo */
+.bt p,
+.bt li,
+.bt dd {
+  text-wrap: pretty;
+}
+/* F10: en cada fila de tarjetas, cuerpo, perforación y desprendible comparten alturas (subgrid):
+   las perforaciones quedan alineadas aunque los textos tengan largos distintos. */
+@supports (grid-template-rows: subgrid) {
+  .mini-grid {
+    row-gap: 0;
+  }
+  .mini {
+    display: grid;
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+    margin-bottom: clamp(14px, 2vw, 24px);
+  }
+  .mini-ticket {
+    display: grid;
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+  }
+  .mini-body {
+    flex: none;
+  }
+}
+@media (max-width: 767px) {
+  .billete-origin {
+    font-size: 0.875rem;
+    line-height: 1.45;
+  }
+  /* F16: el viaje en celular, más compacto (medallones de 60 px y menos aire) */
+  .viaje {
+    --medal: 60px;
+  }
+  .viaje-route {
+    gap: 14px;
+  }
+}
+/* Las filas del desprendible no se estiran para igualar la tarjeta vecina */
+.mini-stub {
+  align-content: start;
+}
+
+/* ── Serie 05 · Geisha (edición limitada) ─────────────────────────────── */
+/* Distintivo de edición limitada: marco en segunda tinta, sin estrella (la estrella es "el más pedido") */
+.billete-badge.is-limited {
+  background: transparent;
+  color: var(--ink2);
+  box-shadow: inset 0 0 0 1.5px var(--ink2);
+  padding: 7px 11px;
+}
+/* Sin foto de la bolsa: el medallón lleva el número y el nombre de la serie */
+.billete-vignette-mark {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 18px 22px;
+  background: var(--stock);
+  border-radius: 50%;
+  aspect-ratio: 1;
+  align-content: center;
+  width: 46%;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(1.25rem, 2.4vw, 2rem);
+  line-height: 0.95;
+  text-transform: uppercase;
+  text-align: center;
+}
+.billete-vignette-mark span {
+  font-size: 2.2em;
+  color: var(--ink2);
+  line-height: 0.85;
+}
+@media (max-width: 767px) {
+  /* En celular el medallón no se dibuja: la marca queda sola, más chica */
+  .billete-vignette.is-bare .billete-vignette-mark {
+    width: 100%;
+    font-size: 1rem;
+    box-shadow: inset 0 0 0 1.5px var(--ink2);
+  }
+}
+
+/* ── Agotado (pausado desde el panel) ─────────────────────────────────── */
+.stub-out {
+  display: grid;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1.5px dashed var(--ink);
+  border-radius: var(--radius);
+}
+.stub-out-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.5rem;
+  line-height: 1;
+  text-transform: uppercase;
+}
+.stub-out-text {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+.stub-out.is-compact {
+  padding: 12px 14px;
+}
+.stub-out.is-compact .stub-out-title {
+  font-size: 1.25rem;
+}
+.tear-button.is-quiet {
+  box-shadow: none;
+}
+.cart-line-out {
+  margin: 4px 0 0;
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+@media (max-width: 767px) {
+  /* Sin foto, en celular no hay viñeta: el texto del lote ocupa todo el ancho */
+  .billete-vignette.is-bare {
+    display: none;
+  }
+  .billete-vignette.is-bare ~ .billete-specs,
+  .billete-main:has(.billete-vignette.is-bare) .billete-copy {
+    grid-column: 1 / -1;
+  }
+}
+/* Cinco pestañas en 360–420 px: menos relleno para que "Piña-Whisky" quepa entero */
+@media (max-width: 420px) {
+  .serie-tabs {
+    gap: 4px;
+  }
+  .serie-tab {
+    padding-left: 5px;
+    padding-right: 5px;
+  }
+  .serie-tab::before {
+    left: 5px;
+    right: 5px;
+  }
+  .serie-tab-name {
+    font-size: 0.625rem;
+    font-variation-settings: "wdth" 75;
+    letter-spacing: -0.01em;
+  }
+}
+
+/* ── Crítica 2026-12-03 · pasada 3 ───────────────────────── */
+/* index.css (sitio anterior) pinta todo <label> de café; en el billete manda la tinta. */
+.bt label {
+  color: inherit;
+}
+.stub-label {
+  color: var(--ink);
+}
+/* Agotado visible también en las pestañas compactas y en la tabla del reverso */
+/* En las pestañas compactas no cabe la palabra a 12 px: el nombre tachado lo dice, y el lector de pantalla oye "agotado" */
+.serie-tab-out {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+.serie-tab.is-out .serie-tab-name {
+  text-decoration: line-through;
+  text-decoration-thickness: 1.5px;
+}
+.row-out {
+  font-weight: 700;
+}
+/* Error al dibujar una página (ErrorBoundary) */
+.eb {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px 16px;
+  background: var(--field);
+}
+.eb-ticket {
+  width: min(100%, 520px);
+  padding: 28px 24px;
+  background: var(--stock);
+  color: var(--ink);
+  border: 1.5px solid var(--ink);
+}
+.eb-kicker {
+  margin: 0 0 8px;
+  font-weight: 700;
+  font-size: 0.75rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.eb-title {
+  margin: 0 0 8px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 2.25rem;
+  line-height: 1;
+  text-transform: uppercase;
+}
+.eb-line {
+  margin: 0 0 20px;
+}
+.eb-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+}
+.eb-link {
+  font-weight: 700;
+  text-decoration: underline;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Auditoría 2026-12-03: contraste y tamaños mínimos */
+.serie-tab-meta {
+  opacity: 1;
+}
+/* El sello del desprendible es texto visible: a opacidad plena alcanza 3:1 en todas las tintas */
+.stamp.stamp-rest {
+  opacity: 1;
+}
+/* Nombres de lote legibles en móvil (12 px); "Piña-Whisky" parte en el guion antes que cortarse */
+@media (max-width: 767px) {
+  /* Pestañas de igual alto aunque "Piña-Whisky" ocupe dos líneas */
+  .serie-tabs {
+    align-items: stretch;
+  }
+  .serie-tab-name {
+    font-size: 0.75rem;
+    line-height: 1.1;
+    white-space: normal;
+    overflow: visible;
+    overflow-wrap: anywhere;
+  }
+}
+/* Con texto grande, el botón del recetario envuelve en lugar de salirse de la pantalla */
+.recetario-link {
+  min-width: min(13.5rem, 100%);
+  max-width: 100%;
+  white-space: normal;
+  text-align: center;
+}
+.trk-copy {
+  min-height: 44px;
+}
+/* Entrada del lote al cambiar de pestaña (antes framer-motion) */
+@keyframes billete-entra {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+}
+@keyframes billete-aparece {
+  from {
+    opacity: 0;
+  }
+}
+.billete-main.is-entering {
+  animation: billete-entra 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .billete-main.is-entering {
+    animation: billete-aparece 0.15s ease-out;
+  }
+}
+/* Tableta (768–1023 px): con cinco pestañas "Piña-Whisky" no cabe en una línea; parte en el guion */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .serie-tabs {
+    align-items: stretch;
+  }
+  .serie-tab-name {
+    line-height: 1.1;
+    white-space: normal;
+    overflow: visible;
+    overflow-wrap: anywhere;
   }
 }

@@ -21,6 +21,10 @@
   h1{font-family:'Big Shoulders Display','Big Shoulders','Arial Narrow',sans-serif;font-weight:900;font-size:clamp(2.2rem,6vw,3.6rem);line-height:.9;margin:6px 0 10px;text-transform:uppercase}
   .kicker{font-size:.72rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;font-stretch:125%;opacity:.85}
   header p{max-width:62ch;margin:0;opacity:.92}
+  header .top{display:flex;justify-content:flex-end}
+  header a.nav{color:var(--stock);font-weight:800;text-decoration:none;border:2px solid var(--stock);border-radius:6px;padding:10px 14px;min-height:44px;display:inline-flex;align-items:center}
+  header a.nav:hover{background:rgba(255,255,255,.12)}
+  header a.nav:focus-visible{outline:3px solid var(--stock);outline-offset:2px}
   h2{font-family:'Big Shoulders Display','Big Shoulders','Arial Narrow',sans-serif;font-weight:800;font-size:2rem;text-transform:uppercase;margin:40px 0 12px;line-height:1}
   .controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;background:var(--card);border:1px solid #d8c7a8;border-radius:10px;padding:16px;margin-top:-14px;position:relative}
   label.f{display:flex;flex-direction:column;gap:4px;font-size:.7rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-stretch:125%}
@@ -60,6 +64,7 @@
 </head>
 <body>
 <header><div class="wrap">
+  <div class="top"><a class="nav" href="postres.html">Etiquetas postres →</a></div>
   <h1>Etiquetas para imprimir</h1>
   <p>Tres piezas a escala real (milímetros) para cada bolsa, en grano o molido: el billete frontal de 10 × 15 cm, su desprendible de 5 × 5 cm y el reverso de 12 × 14 cm. Cada par de hojas viste dos bolsas.</p>
 </div></header>
@@ -67,7 +72,7 @@
 <main>
   <div class="controls">
     <label class="f">Hoja a imprimir
-      <select id="sheet"><option value="frentes">Frentes: 2 billetes + 6 desprendibles</option><option value="reversos">Reversos: 2 reversos + 4 desprendibles</option><option value="prueba">Prueba de calidad de impresión</option></select>
+      <select id="sheet"><option value="frentes">Frentes: 2 billetes + 6 desprendibles</option><option value="reversos">Reversos: 2 reversos + 4 desprendibles</option><option value="gracias">Gracias: 18 sellos de entrega</option><option value="prueba">Prueba de calidad de impresión</option></select>
     </label>
     <label class="f">Lote
       <select id="lot"><option value="honey">Serie 01 · Red Honey</option><option value="geisha">Serie 05 · Geisha lavado</option></select>
@@ -79,7 +84,7 @@
       <select id="peso"><option>250</option><option>350</option><option selected>454</option><option>500</option></select>
     </label>
     <label class="f">Color del papel
-      <select id="paper"><option value="cream">Crema (identidad)</option><option value="white">Blanco (ahorra tinta)</option></select>
+      <select id="paper"><option value="white" selected>Blanco (ahorra tinta)</option><option value="cream">Crema</option></select>
     </label>
     <label class="f">Responsable (nombre y dirección)
       <input id="resp" value="Finca La Cumbre · Mistrató, Risaralda">
@@ -159,23 +164,24 @@
 <script>
 (() => {
 // Tinta Honey (serie 01) del DESIGN.md de la web: campo, papel, tinta y segunda tinta
-const COL = { field:'#8a540c', ink:'#4a2a05', ink2:'#2f3b86', cream:'#f7e7be', white:'#FFFFFF' };
+const COL = { field:'#9a6c12', ink:'#4a3508', ink2:'#765210', small:'#765210', cream:'#fbf6e9', white:'#FFFFFF' };
 const FA = "Archivo, 'Arial', sans-serif";
 const FB = "'Big Shoulders Display','Big Shoulders','Arial Narrow',sans-serif";
-const S = { lot:'honey', sheet:'frentes', stub:'grano', peso:'454', paper:'cream', resp:'', qr:'' };
+const S = { lot:'honey', sheet:'frentes', stub:'grano', peso:'454', paper:'white', resp:'', qr:'' };
 // presentación de la pieza i de n en la hoja: grano, molido o mitad y mitad
 const kindAt = (i, n) => S.stub === 'mixta' ? (i < n / 2 ? 'grano' : 'molido') : S.stub;
 // ids únicos en todo el documento: la vista previa, las piezas y la hoja de impresión conviven en el DOM
 let uid = 0; const nid = p => `${p}${++uid}`;
 const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-const paper = () => S.paper === 'white' ? COL.white : COL.cream;
+const CREAM = '#fbf6e9'; // un solo crema para todos los lotes (antes cada lote inundaba su propio color)
+const paper = () => S.paper === 'white' ? COL.white : CREAM;
 const r2 = n => Math.round(n*100)/100;
 
 /* ---------- texto ---------- */
 function T(x, y, str, o = {}) {
   const { size=2.6, weight=400, fam='A', fill=COL.ink, anchor='start', ls=0, wdth=100, op=1 } = o;
   const st = fam === 'A' ? ` style="font-variation-settings:'wdth' ${wdth};font-stretch:${wdth}%"` : '';
-  return `<text x="${r2(x)}" y="${r2(y)}" font-family="${FA_or(fam)}" font-size="${size}" font-weight="${weight}" fill="${fill}" text-anchor="${anchor}"${ls?` letter-spacing="${ls}"`:''}${op<1?` opacity="${op}"`:''}${st}>${esc(str)}</text>`;
+  return `<text x="${r2(x)}" y="${r2(y)}" font-family="${FA_or(fam)}" font-size="${size}" font-weight="${weight}" fill="${op < 1 && /^#[0-9a-f]{6}$/i.test(fill) ? mix(fill, paper(), op) : fill}" text-anchor="${anchor}"${ls?` letter-spacing="${ls}"`:''}${op < 1 && !/^#[0-9a-f]{6}$/i.test(fill) ? ` opacity="${op}"` : ''}${st}>${esc(str)}</text>`;
 }
 function FA_or(f){ return f === 'A' ? FA : FB; }
 // rótulo de campo impreso
@@ -221,17 +227,49 @@ function rosette(cx, cy, R, op = 0.85) {
     + `<circle cx="${cx}" cy="${cy}" r="${r2(112 * s)}" stroke="${f1}" stroke-width="${sw(0.6)}"/>`
     + `<circle cx="${cx}" cy="${cy}" r="${r2(116 * s)}" stroke="${f1}" stroke-width="${sw(0.3)}"/></g>`;
 }
+// medallón de trazos geométricos (reemplaza la roseta del frente): anillos concéntricos de
+// greca escalonada, chevrones, cajas con punto y un rombo escalonado al centro. Solo trazo, tinta sólida.
+function medallion(cx, cy, R) {
+  const f1 = mix(COL.field, paper(), 0.9), f2 = mix(COL.field, paper(), 0.7), i2 = mix(COL.ink2, paper(), 0.8);
+  const P = (r, a) => `${r2(cx + r * Math.sin(a))} ${r2(cy - r * Math.cos(a))}`, TAU = Math.PI * 2, sw = 0.25;
+  let g = '';
+  // bordes: doble círculo
+  g += `<circle cx="${cx}" cy="${cy}" r="${r2(R)}" fill="${paper()}" stroke="${f1}" stroke-width="0.5"/>`;
+  g += `<circle cx="${cx}" cy="${cy}" r="${r2(R - 0.7)}" fill="none" stroke="${f1}" stroke-width="${sw}"/>`;
+  // anillo 1: greca escalonada polar
+  { const N = 36, ro = R - 1.4, ri = R - 2.8; let d = '';
+    for (let k = 0; k < N; k++) { const a0 = k * TAU / N, a1 = (k + 0.33) * TAU / N, a2 = (k + 0.66) * TAU / N, a3 = (k + 1) * TAU / N;
+      d += (k ? 'L' : 'M') + P(ro, a0) + 'L' + P(ro, a1) + 'L' + P((ro + ri) / 2, a1) + 'L' + P((ro + ri) / 2, a2) + 'L' + P(ri, a2) + 'L' + P(ri, a3) + 'L' + P(ro, a3); }
+    g += `<path d="${d}Z" fill="none" stroke="${f1}" stroke-width="${sw}" stroke-linejoin="miter"/>`; }
+  g += `<circle cx="${cx}" cy="${cy}" r="${r2(R - 3.4)}" fill="none" stroke="${f2}" stroke-width="${sw}"/>`;
+  // anillo 2: cajas con punto, en la segunda tinta
+  { const N = 24, rm = R - 5.1, b = 1.5;
+    for (let k = 0; k < N; k++) { const a = (k + 0.5) * TAU / N, x = cx + rm * Math.sin(a), y = cy - rm * Math.cos(a), deg = a * 180 / Math.PI;
+      g += `<g transform="rotate(${r2(deg)} ${r2(x)} ${r2(y)})"><rect x="${r2(x - b / 2)}" y="${r2(y - b / 2)}" width="${b}" height="${b}" fill="none" stroke="${i2}" stroke-width="${sw}"/><circle cx="${r2(x)}" cy="${r2(y)}" r="0.28" fill="${i2}"/></g>`; } }
+  g += `<circle cx="${cx}" cy="${cy}" r="${r2(R - 6.8)}" fill="none" stroke="${f2}" stroke-width="${sw}"/>`;
+  // anillo 3: doble chevrón
+  { const N = 40; [[R - 7.3, R - 8.6], [R - 8.4, R - 9.7]].forEach(([ra, rb], j) => { let d = '';
+      for (let k = 0; k <= N; k++) d += (k ? 'L' : 'M') + P(k % 2 ? rb : ra, k * TAU / N);
+      g += `<path d="${d}" fill="none" stroke="${j ? f2 : f1}" stroke-width="${sw}" stroke-linejoin="miter"/>`; }); }
+  // centro: rombos escalonados concéntricos
+  { const rc = R - 10.4; let d = '';
+    [rc, rc * 0.72, rc * 0.44].forEach(r => { const n = 4, st = r / n; let p = `M${r2(cx)} ${r2(cy - r)}`;
+      for (let i = 0; i < n; i++) p += `h${r2(st)}v${r2(st)}`; for (let i = 0; i < n; i++) p += `v${r2(st)}h${r2(-st)}`;
+      for (let i = 0; i < n; i++) p += `h${r2(-st)}v${r2(-st)}`; for (let i = 0; i < n; i++) p += `v${r2(-st)}h${r2(st)}`; d += p + 'Z'; });
+    g += `<path d="${d}" fill="none" stroke="${f1}" stroke-width="${sw}" stroke-linejoin="miter"/>`; }
+  return `<g>${g}</g>`;
+}
 function micro(x, y, w, text) {
   // unidades completas (termina en palabra entera) estiradas al ancho exacto, en tinta sólida
   const words = (text + ' ·').split(' '); let str = '', i = 0;
   while (true) { const next = (str ? str + ' ' : '') + words[i % words.length]; if (mw(next, 1.3, 600) > w) break; str = next; i++; }
   str = str.replace(/ ·$/, '');
-  return `<text x="${x}" y="${y}" font-family="${FA}" font-size="1.3" font-weight="600" fill="${mix(COL.ink2, paper(), 0.8)}" textLength="${w}" lengthAdjust="spacing">${esc(str)}</text>`;
+  return `<text x="${x}" y="${y}" font-family="${FA}" font-size="1.3" font-weight="600" fill="${mix(COL.ink2, paper(), 0.95)}" textLength="${w}" lengthAdjust="spacing">${esc(str)}</text>`;
 }
 const MICRO_TOP = 'CUMBRE CAFÉ MISTRATÓ RISARALDA 1950 MSNM CASTILLO';
 const MICRO_BOT = 'CAFÉ DE ORIGEN COLOMBIANO PEDIDOS POR WHATSAPP ENVÍO A TODA COLOMBIA';
-const hair = (x1, y, x2, op = 0.3, sw = 0.25, c = COL.ink) => `<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="${c}" stroke-width="${sw}" opacity="${op}"/>`;
-const vhair = (x, y1, y2, op = 0.18) => `<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" stroke="${COL.ink}" stroke-width="0.25" opacity="${op}"/>`;
+const hair = (x1, y, x2, op = 0.3, sw = 0.25, c = COL.ink) => `<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="${op < 1 ? mix(c, paper(), op) : c}" stroke-width="${sw}"/>`;
+const vhair = (x, y1, y2, op = 0.18) => `<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" stroke="${mix(COL.ink, paper(), op)}" stroke-width="0.25"/>`;
 // papel del billete: 2 mm de sangrado y filete de impresión a 4,5 mm del corte
 function sheetPaper(w, h) {
   return `<rect x="-2" y="-2" width="${w + 4}" height="${h + 4}" fill="${paper()}"/><rect x="4.5" y="4.5" width="${w - 9}" height="${h - 9}" rx="2" fill="none" stroke="${mix(COL.ink, paper(), 0.3)}" stroke-width="0.3"/>`;
@@ -280,7 +318,7 @@ const HONEY = {
 // (Red Honey) y la ficha técnica del exportador (Geisha, lote VC-GE-001).
 const LOTS = {
   honey: {
-    ink: { field:'#8a540c', ink:'#4a2a05', ink2:'#2f3b86', cream:'#f7e7be' },
+    ink: { field:'#9a6c12', ink:'#4a3508', ink2:'#765210', small:'#765210', cream:'#fbf6e9' },
     serial: '01', badge: 'El más pedido', kindLabel: 'Café de proceso', name: 'RED HONEY',
     line: 'El grano se seca con su propio mucílago.',
     rows: [
@@ -297,8 +335,8 @@ const LOTS = {
       ['siembra', 'Siembra', 'Nace la chapola'],
       ['cultivo', 'Cultivo', 'Cosecha a mano'],
       ['despulpado', 'Despulpado', 'Con su mucílago'],
-      ['secado', 'Secado', 'Al sol, a diario'],
-      ['tostion', 'Tostión', 'Media, cada semana'],
+      ['secado', 'Secado', 'Al sol, en marquesina'],
+      ['tostion', 'Tostión', 'Cada semana'],
       ['molienda', 'Molienda', kind === 'grano' ? 'Justo antes de preparar' : 'Según tu método'],
       ['taza', 'Taza', 'Dulzor de panela'],
     ],
@@ -310,7 +348,7 @@ const LOTS = {
     journeyTitle: 'EL VIAJE DEL CAFÉ',
   },
   geisha: {
-    ink: { field:'#1e6b4b', ink:'#0c3524', ink2:'#7a2252', cream:'#d9ecd9' },
+    ink: { field:'#1e6b4b', ink:'#0c3524', ink2:'#7a2252', small:'#1e6b4b', cream:'#d9ecd9' },
     serial: '05', badge: '', premium: true, kindLabel: 'Café de variedad', name: 'GEISHA',
     line: 'Aroma floral, de manzanilla y limonaria.',
     hero: ['87', 'Puntaje SCA', 'Cata del exportador · escala de 100'],
@@ -319,7 +357,7 @@ const LOTS = {
       [['Proceso', 'Lavado'], ['Secado', 'Solar y mecánico']],
     ],
     scoreNote: '',
-    tasteLabel: 'En taza', taste: 'Dulce, balanceado y cítrico. Acidez media, cítrica y málica; dulzor medio y residual persistente.',
+    tasteLabel: 'Sabor', taste: 'Dulce, balanceado y cítrico. Acidez media, cítrica y málica; dulzor medio y residual persistente.',
     foot: ['Gaitania · Planadas, Tolima', 'Lote VC-GE-001'],
     seal: ['LOTE', 'ESPECIAL'],
     microBot: 'CUMBRE CAFÉ LOTE ESPECIAL GEISHA SERIE 05 LOTE VC-GE-001 GAITANIA PLANADAS TOLIMA',
@@ -337,7 +375,7 @@ const LOTS = {
     journeySplit: [4, 'En Gaitania, Tolima · productor del lote', 'En Cumbre Café y en tu casa'],
     storyTitle: 'LA GEISHA',
     story: 'La variedad Geisha toma su nombre de la región de Gesha, en Etiopía, y es famosa por su taza floral y delicada. Este lote crece a 1.950 m s.n.m. en Gaitania, Planadas (Tolima), y se procesa lavado, con secado solar y mecánico.',
-    storyClose: 'Cosecha 2026/27 · Lote VC-GE-001.',
+    storyClose: '',
     variety: 'Geisha',
     resp: 'Tostado y empacado por Cumbre Café · Mistrató, Risaralda',
   },
@@ -346,20 +384,22 @@ const LOT = () => LOTS[S.lot] || LOTS.honey;
 
 /* ---------- piezas ---------- */
 // FRENTE: el billete del lote elegido
+// borde del color del papel solo en los textos (los trazos de fondo se cortan alrededor de cada letra)
+const textHalo = str => str.replace(/<text (?![^>]*stroke=)/g, `<text stroke="${paper()}" stroke-width="0.5" stroke-linejoin="round" paint-order="stroke" `);
 function front() {
-  const w = 100, h = 150, Lt = LOT(); let s = sheetPaper(w, h);
+  const w = 100, h = 150, Lt = LOT(); let s = '';
   s += micro(6, 7.6, 88, Lt.microTop);
   s += T(6, 16.2, 'CUMBRE CAFÉ', { size:6.2, weight:800, wdth:125, ls:0.3 });
   s += L(94, 15.6, 'Serie ' + Lt.serial, { size:2, anchor:'end', ls:0.3 });
   s += hair(6, 19, 94, 1, 0.5, COL.ink2);
   // viñeta: roseta con el sello del lote sobre placa de papel
-  s += rosette(78, 33, 14, 0.9);
-  s += seal(78, 33, Lt.seal, 0.48, true);
+  s += medallion(78, 34.5, 14);
+  s += seal(78, 34.5, Lt.seal, 0.48, true);
   // número de serie, distintivo, proceso y lote
   // lote especial: el serial pasa a la tinta de seguridad y cada bolsa se numera a mano
   s += T(5.6, 31.5, Lt.serial, { fam:'B', size:12, weight:900, fill:Lt.premium ? COL.ink2 : COL.field });
   if (Lt.premium) s += L(21, 30.2, 'Bolsa N.º', { size:1.85, fill:COL.ink2, weight:800 }) + hair(36.4, 30.6, 60, 1, 0.25, COL.ink2);
-  if (Lt.badge) s += (S.lot === 'honey' ? star(20.4, 27.6, 3, COL.field) + L(24.4, 30.2, Lt.badge, { size:1.85, fill:COL.field, weight:800 }) : L(21, 30.2, Lt.badge, { size:1.85, fill:COL.field, weight:800 }));
+  if (Lt.badge) s += (S.lot === 'honey' ? star(20.4, 27.6, 3, COL.small) + L(24.4, 30.2, Lt.badge, { size:1.85, fill:COL.small, weight:800 }) : L(21, 30.2, Lt.badge, { size:1.85, fill:COL.field, weight:800 }));
   s += L(6, 45.5, Lt.kindLabel, { size:2, weight:800 });
   s += T(5.2, 64, Lt.name, { fam:'B', size:20, weight:800 });
   if (Lt.hero) {
@@ -385,6 +425,12 @@ function front() {
   s += tp.svg;
   s += foot(w, 132.5, Lt.foot[0], Lt.foot[1]);
   s += micro(6, 143.6, 88, Lt.microBot || MICRO_BOT);
+  // franjas de motivos geométricos de fondo, las mismas del reverso, muy claras
+  // franjas arriba (serial y medallón) y abajo (sabor y pie); la cuadrícula de datos queda sobre papel limpio
+  const BO = ['key', 'box', 'chev', 'bars', 'spiral', 'arch'];
+  const bg = clipRect(5.2, w - 5.2, 20, y0 - 1.5, terraces(5.2, w - 5.2, 21, y0 - 1.5, BO, tint(0.12), 2.4, 3.4))
+    + clipRect(5.2, w - 5.2, tp.end + 1.5, h - 9, terraces(5.2, w - 5.2, tp.end + 2, h - 10, BO.slice(2), tint(0.12), 2.4, 3.4));
+  s = sheetPaper(w, h) + bg + textHalo(s);
   return { w, h, s };
 }
 
@@ -392,18 +438,13 @@ function front() {
 function stamp(kind) {
   const w = 50, h = 50; let s = `<rect x="-2" y="-2" width="${w + 4}" height="${h + 4}" fill="${paper()}"/>`;
   const bx = 7, by = 3.6, bw = w - bx - 3.6, bh = h - 7.2;
-  // rayado a 45° calculado dentro del recuadro (sin clipPath: no puede salirse de la pieza al imprimir)
-  let hatch = ''; const ins = 0.6;
-  for (let x = -h; x < w; x += 1.75) {
-    const x1 = Math.max(bx + ins, x + h - (by + bh - ins)), x2 = Math.min(bx + bw - ins, x + h - (by + ins));
-    if (x2 > x1) hatch += `M${r2(x1)} ${r2(h - (x1 - x))}L${r2(x2)} ${r2(h - (x2 - x))}`;
-  }
-  s += `<path d="${hatch}" stroke="${mix(COL.field, paper(), 0.16)}" stroke-width="0.25"/>`;
+  // franjas de motivos geométricos dentro del recuadro, las mismas del frente y el reverso
+  s += clipRect(bx + 0.6, bx + bw - 0.6, by + 0.6, by + bh - 0.6, terraces(bx + 0.6, bx + bw - 0.6, by + 1, by + bh - 0.8, ['chev', 'box', 'key', 'bars', 'spiral', 'arch'], tint(0.12), 2.2, 2.6));
   s += `<path d="M${bx} ${by}H${bx + bw - 1.8}a1.8 1.8 0 0 1 1.8 1.8V${by + bh - 1.8}a1.8 1.8 0 0 1-1.8 1.8H${bx}" fill="none" stroke="${mix(COL.ink, paper(), 0.5)}" stroke-width="0.25" stroke-dasharray="0.9 0.6"/>`;
   // perforación: agujeros de troquel y medios círculos, a 4,2 mm del corte
   let holes = ''; for (let y = 7; y < h - 6; y += 2.4) holes += `<circle cx="4.4" cy="${r2(y)}" r="0.62"/>`;
   s += `<g fill="${COL.field}">${holes}<circle cx="4.4" cy="${by}" r="1.6"/><circle cx="4.4" cy="${by + bh}" r="1.6"/></g>`;
-  const x = 9.6;
+  const x = 9.6, t0 = s.length;
   s += L(x, 8.6, 'Café tostado', { size:1.75 });
   if (LOT().premium) s += L(44.6, 8.6, 'Serie ' + LOT().serial, { size:1.6, fill:COL.ink2, weight:800, anchor:'end' });
   s += T(x - 0.4, 16.6, kind === 'grano' ? 'EN GRANO' : 'MOLIDO', { fam:'B', size:7.2, weight:800 });
@@ -416,6 +457,35 @@ function stamp(kind) {
     const opts = [['Filtro', x, 39.4], ['Prensa', x + 17, 39.4], ['Moka', x, 43.6], ['Espresso', x + 17, 43.6]];
     s += opts.map(([t, ox, oy]) => `<rect x="${ox}" y="${oy - 2.2}" width="2.6" height="2.6" fill="${paper()}" stroke="${COL.ink}" stroke-width="0.2"/>` + T(ox + 3.4, oy, t, { size:2.05, weight:500 })).join('');
   }
+  s = s.slice(0, t0) + textHalo(s.slice(t0));
+  return { w, h, s };
+}
+
+// GRACIAS 10 × 2,5 cm: precinto que cruza el doblez de la bolsa de entrega.
+// Mitad inferior con "Muchas gracias"; mitad superior con marca y redes, ambas en la misma dirección.
+// El doblez (y = 12,5) es la perforación: al abrir la bolsa, el cliente rasga el sello por ahí.
+// Va en el violeta institucional (formatos, finca y cierre): una hoja sirve para cualquier lote.
+const VIOLET = { field:'#4b3f8c', ink:'#211a4a', ink2:'#4b3f8c', cream:'#e6e2f3' };
+function thanks() {
+  const keep = { ...COL }; Object.assign(COL, VIOLET);
+  const w = 100, h = 25, fy = 12.5;
+  let s = `<rect x="-2" y="-2" width="${w + 4}" height="${h + 4}" fill="${paper()}"/>`;
+  // franjas de motivos en cada mitad; la franja del doblez queda limpia
+  s += clipRect(1, w - 1, 1, fy - 1.6, terraces(1, w - 1, 1.4, fy - 1.8, ['chev', 'box', 'key'], tint(0.12), 2, 1.4));
+  s += clipRect(1, w - 1, fy + 1.6, h - 1, terraces(1, w - 1, fy + 2, h - 1.2, ['box', 'spiral', 'chev', 'bars'], tint(0.12), 2, 1.2));
+  const t0 = s.length;
+  // cara del frente: el agradecimiento entero, lejos del doblez y del corte
+  s += T(50, 22, 'MUCHAS GRACIAS', { fam:'B', size:9.4, weight:900, fill:COL.field, anchor:'middle', ls:0.2 });
+  // mitad de arriba: marca, tienda y redes, en la misma dirección que "Muchas gracias"
+  s += L(6, 4.6, 'Cumbre Café', { size:1.9, weight:800 });
+  s += T(6, 7.8, 'cumbrecafe.shop', { size:2.2, weight:700, fill:COL.field });
+  s += T(94, 7.8, '@cumbre.cafe', { size:2.2, weight:700, fill:COL.field, anchor:'end' });
+  s += micro(6, 10, 88, 'CUMBRE CAFÉ CAFÉ DE ESPECIALIDAD MISTRATÓ RISARALDA COLOMBIA');
+  // perforación en el doblez, con medias muescas de troquel que sirven de guía para doblar
+  let holes = ''; for (let x = 4.6; x <= 95.5; x += 1.5) holes += `<circle cx="${r2(x)}" cy="${fy}" r="0.3"/>`;
+  s = s.slice(0, t0) + textHalo(s.slice(t0));
+  s += `<g fill="${COL.field}">${holes}<circle cx="2.4" cy="${fy}" r="1"/><circle cx="${w - 2.4}" cy="${fy}" r="1"/></g>`;
+  Object.assign(COL, keep);
   return { w, h, s };
 }
 
@@ -475,32 +545,54 @@ const ICONS = {
     <path d="M12 20.5v6M15 21v8M25 21v8M28 20.5v6" ${I} stroke-width="0.4"/>`,
 };
 // viñetas de color: contorno grueso, colores planos, una sombra y un brillo blanco (caja de 40 × 40)
-const IC = { red:'#e2463a', redD:'#b42f27', green:'#7cc35a', greenD:'#4c9a3f', soil:'#8a5a3a', bean:'#ecca94', roast:'#7a4523', roastD:'#55301a',
-  honey:'#f4b83a', flame:'#ff8a3d', flameY:'#ffd04a', blue:'#8fcbe6', blueD:'#5aa6c8', bag:'#56658f', bagD:'#3f4b70', wood:'#c98a4b', woodD:'#a46b34', cream:'#fff4e2', creamD:'#efd9b8', sun:'#ffcd3c' };
+const IC_BASE = { red:'#e2463a', redD:'#b42f27', green:'#7cc35a', greenD:'#4c9a3f', soil:'#8a5a3a', bean:'#ecca94', roast:'#7a4523', roastD:'#55301a',
+  honey:'#f4b83a', flame:'#ff8a3d', flameY:'#ffd04a', blue:'#8fcbe6', blueD:'#5aa6c8', bag:'#56658f', bagD:'#3f4b70', wood:'#c98a4b', woodD:'#a46b34', cream:'#fff4e2', creamD:'#efd9b8', sun:'#ffcd3c', water:'#d4eef8' };
+// colores de los íconos templados hacia la tinta del lote y el papel: conservan su identidad (rojo, verde, azul)
+// pero bajan de saturación para convivir con la etiqueta. Se calculan al dibujar, así siguen al lote y al papel.
+function desat(c, f) {
+  const [r, g, b] = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
+  const l = 0.299 * r + 0.587 * g + 0.114 * b;
+  return '#' + [r, g, b].map(v => Math.round(l + (v - l) * f).toString(16).padStart(2, '0')).join('');
+}
+const tone = c => mix(mix(desat(c, 0.72), COL.field, 0.9), paper(), 0.9);
+const IC = new Proxy(IC_BASE, { get: (o, k) => (k in o ? tone(o[k]) : undefined) });
+// greca escalonada dentro de los íconos (unidades de la caja de 40), recortada a una forma
+function iconFret(clipD, x0, x1, y, st, n, col, w = 1) {
+  const id = nid('if'); let d = `M${x0} ${y}`, x = x0;
+  while (x < x1) {
+    for (let i = 0; i < n; i++) { d += `h${st}v${-st}`; x += st; } d += `h${st}`; x += st;
+    for (let i = 0; i < n; i++) { d += `v${st}h${st}`; x += st; } d += `h${st}`; x += st;
+  }
+  return `<defs><clipPath id="${id}"><path d="${clipD}"/></clipPath></defs><path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linejoin="miter" clip-path="url(#${id})"/>`;
+}
 function colorIcon(key) {
   const OUT = COL.ink, O = w => `stroke="${OUT}" stroke-width="${w || 1.9}" stroke-linejoin="round" stroke-linecap="round"`;
   const sh = (d, fill, shade, sd) => `<path d="${d}" fill="${fill}"/>` + (shade ? `<path d="${sd}" fill="${shade}"/>` : '') + `<path d="${d}" fill="none" ${O()}/>`;
   const tube = (d, c, w = 1.8) => `<path d="${d}" fill="none" stroke="${OUT}" stroke-width="${w + 2}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
-  const hl = d => `<path d="${d}" fill="none" stroke="#fff" stroke-width="1.3" stroke-linecap="round"/>`;
+  const hl = d => `<path d="${d}" fill="none" stroke="${mix('#ffffff', paper(), 0.6)}" stroke-width="1.3" stroke-linecap="round"/>`;
   const icons = {
     siembra: () => sh('M10 21H30L28.2 35.5Q20 37.5 11.8 35.5Z', IC.bag, IC.bagD, 'M24 21.5H30L28.2 35.5Q26 36.3 23.5 36.6Z')
       + `<ellipse cx="20" cy="21.5" rx="10.5" ry="2.6" fill="${IC.soil}" ${O()}/>`
       + tube('M20 21V13.5', IC.greenD)
       + sh('M19.5 14.5C13 15.5 7.5 11.5 7.5 6.5C14 6 18.5 9.5 19.5 14.5Z', IC.green, IC.greenD, 'M19.5 14.5C15 12 11 9 7.5 6.5C14 6 18.5 9.5 19.5 14.5Z')
       + sh('M20.5 14.5C27 15.5 32.5 11.5 32.5 6.5C26 6 21.5 9.5 20.5 14.5Z', IC.green, IC.greenD, 'M20.5 14.5C25 12 29 9 32.5 6.5C26 6 21.5 9.5 20.5 14.5Z')
-      + hl('M11 9.2Q12.8 8.4 14.6 9.2') + hl('M13 25V31.5'),
+      + iconFret('M10 21H30L28.2 35.5Q20 37.5 11.8 35.5Z', 9, 31, 31.6, 1.4, 2, IC.cream, 1.1)
+      + `<path d="M10.6 26.2H29.4M11.3 32.4H28.7" stroke="${IC.cream}" stroke-width="0.8"/>`
+      + hl('M11 9.2Q12.8 8.4 14.6 9.2'),
     cultivo: () => tube('M4 10C14 13 24 20 31 34', IC.wood)
       + sh('M13 11.6C15 5 23 3 28 5C24 9.6 18 12 13 11.6Z', IC.green, IC.greenD, 'M13 11.6C18 9 23 7 28 5C24 9.6 18 12 13 11.6Z')
       + sh('M15.5 16.5C9.5 17 4 23 4.5 30C10.5 28 14.6 23 15.5 16.5Z', IC.green, IC.greenD, 'M15.5 16.5C11 21 7 25.5 4.5 30C10.5 28 14.6 23 15.5 16.5Z')
       + sh('M27 24.5C32.5 21.5 38 25 38 31.5C32.5 31 28.5 28 27 24.5Z', IC.green, IC.greenD, 'M27 24.5C31 27 34.5 29.3 38 31.5C32.5 31 28.5 28 27 24.5Z')
-      + [[20.5, 19.5], [25.8, 21.6], [21.8, 25.4]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.4" fill="${IC.red}" ${O()}/><circle cx="${x - 1.1}" cy="${y - 1.1}" r="0.9" fill="#fff"/>`).join(''),
+      + [[20.5, 19.5], [25.8, 21.6], [21.8, 25.4]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.4" fill="${IC.red}" ${O()}/><circle cx="${x - 1.1}" cy="${y - 1.1}" r="0.9" fill="${mix('#ffffff', paper(), 0.6)}"/>`).join(''),
     lavado: () => sh('M20 7.5A14 14 0 1 1 19.99 7.5Z', IC.blue, IC.blueD, 'M20 7.5A14 14 0 0 1 20 35.5A10 14 0 0 0 20 7.5Z')
-      + `<circle cx="20" cy="21.5" r="10.6" fill="#d4eef8" ${O(1.4)}/>`
+      + iconFret('M20 7.5A14 14 0 1 1 19.99 7.5Z', 4, 36, 33.8, 1.1, 1, IC.blueD, 0.8)
+      + `<circle cx="20" cy="21.5" r="10.6" fill="${IC.water}" ${O(1.4)}/>`
       + `<ellipse cx="15.7" cy="21.5" rx="4.3" ry="7.6" fill="${IC.bean}" ${O(1.6)}/><ellipse cx="24.3" cy="21.5" rx="4.3" ry="7.6" fill="${IC.bean}" ${O(1.6)}/>`
       + `<path d="M15.7 14.6C14 18 17.4 25 15.7 28.4M24.3 14.6C22.6 18 26 25 24.3 28.4" fill="none" ${O(1.2)}/>`
       + sh('M20 0.8C21.6 3.2 22.8 4.6 22.8 6A2.8 2.8 0 0 1 17.2 6C17.2 4.6 18.4 3.2 20 0.8Z', IC.blue, null) + hl('M9.5 15.5Q11.5 11.5 15 9.8'),
     despulpado: () => tube('M20 7.4C20 5 21.6 3 24 2.2', IC.greenD, 1.6)
       + sh('M20 7.5A14 14 0 1 1 19.99 7.5Z', IC.red, IC.redD, 'M20 7.5A14 14 0 0 1 20 35.5A10 14 0 0 0 20 7.5Z')
+      + iconFret('M20 7.5A14 14 0 1 1 19.99 7.5Z', 4, 36, 33.8, 1.1, 1, IC.redD, 0.8)
       + `<circle cx="20" cy="21.5" r="10.6" fill="${IC.honey}" ${O(1.4)}/>`
       + `<ellipse cx="15.7" cy="21.5" rx="4.3" ry="7.6" fill="${IC.bean}" ${O(1.6)}/><ellipse cx="24.3" cy="21.5" rx="4.3" ry="7.6" fill="${IC.bean}" ${O(1.6)}/>`
       + `<path d="M15.7 14.6C14 18 17.4 25 15.7 28.4M24.3 14.6C22.6 18 26 25 24.3 28.4" fill="none" ${O(1.2)}/>`
@@ -510,7 +602,8 @@ function colorIcon(key) {
       + `<rect x="7" y="24.6" width="3.2" height="11" rx="0.6" fill="${IC.woodD}" ${O()}/><rect x="29.8" y="24.6" width="3.2" height="11" rx="0.6" fill="${IC.woodD}" ${O()}/>`
       + tube('M9 30.6H31', IC.wood, 1.4)
       + [8, 12.5, 17, 21.5, 26].map((x, k) => `<ellipse cx="${x + 2.6}" cy="18.6" rx="2.4" ry="1.7" fill="${k % 2 ? IC.red : IC.honey}" ${O(1.2)}/>`).join('')
-      + `<rect x="4" y="20" width="32" height="4.6" rx="0.9" fill="${IC.wood}" ${O()}/>` + hl('M6.4 21.7H15'),
+      + `<rect x="4" y="20" width="32" height="4.6" rx="0.9" fill="${IC.wood}" ${O()}/>`
+      + iconFret('M4.8 20.8H35.2V23.8H4.8Z', 5, 35, 23.5, 0.9, 2, IC.woodD, 0.7),
     tostion: () => `<g transform="rotate(-28 20 15)">` + sh('M20 3.2A8.4 11.8 0 1 1 19.99 3.2Z', IC.roast, IC.roastD, 'M20 3.2A8.4 11.8 0 0 1 20 26.8A5 11.8 0 0 0 20 3.2Z')
       + `<path d="M20 4C16.4 9 23.6 21 20 26" fill="none" stroke="${IC.creamD}" stroke-width="1.5" stroke-linecap="round"/>` + hl('M14.4 9.5Q15.3 7 17.4 5.8') + `</g>`
       + sh('M10 38C7 33 10 30 12.5 27C13 30 15 30.5 15.5 28.5C17 31 18.5 29 19 25.5C21.5 29 23.5 30 24.2 27.5C25.4 30 27.5 30.5 28 27C31 30.5 33 34 30 38Z', IC.flame, IC.flameY, 'M13.5 37.8C12.5 35 14 33 15.5 31.5C16.5 33.5 18.5 33.5 19.5 31C21 33.5 23 33.5 24.2 31.5C25.8 33.5 27 35.5 26.5 37.8Z')
@@ -519,12 +612,15 @@ function colorIcon(key) {
       + `<rect x="29.2" y="1.4" width="4.2" height="7.8" rx="2.1" fill="${IC.red}" ${O()}/>`
       + sh('M10.5 16Q20 7.5 29.5 16Z', IC.blue, IC.blueD, 'M24 16Q27 13.6 29.5 16Z') + hl('M13.6 13.8Q15.6 12 18 11.4')
       + sh('M11.2 16H28.8Q30 16 30 17.2V34.3Q30 35.5 28.8 35.5H11.2Q10 35.5 10 34.3V17.2Q10 16 11.2 16Z', IC.wood, IC.woodD, 'M25 16H28.8Q30 16 30 17.2V34.3Q30 35.5 28.8 35.5H25Z')
-      + `<rect x="13" y="27.4" width="14" height="5.2" rx="0.8" fill="${IC.woodD}" ${O(1.4)}/><circle cx="20" cy="30" r="1.2" fill="${IC.honey}" ${O(1)}/>` + hl('M12.6 18.6V24'),
+      + iconFret('M10.8 18H29.2V25H10.8Z', 10, 30, 24, 1.4, 2, IC.woodD, 0.9)
+      + `<rect x="13" y="27.4" width="14" height="5.2" rx="0.8" fill="${IC.woodD}" ${O(1.4)}/><circle cx="20" cy="30" r="1.2" fill="${IC.honey}" ${O(1)}/>`,
     taza: () => `<path d="M15 11.5C13 9 17 7 15 4M20 11.5C18 9 22 7 20 4M25 11.5C23 9 27 7 25 4" fill="none" ${O(1.5)}/>`
       + `<ellipse cx="20" cy="34.6" rx="15.2" ry="3.3" fill="${IC.blue}" ${O()}/>` + hl('M8.6 34Q11 32.8 14 32.6')
       + tube('M31 18.2C37 18.2 37 26.4 31 26.4', IC.cream, 1.6)
       + sh('M9 15H31V22C31 28.5 26.5 32.5 20 32.5C13.5 32.5 9 28.5 9 22Z', IC.cream, IC.creamD, 'M25 15.5H31V22C31 28.5 26.5 32.5 20 32.5C24 30.5 25.5 26 25 22Z')
-      + `<ellipse cx="20" cy="15" rx="11" ry="2.4" fill="${IC.roast}" ${O(1.4)}/>` + hl('M12.6 18.6V25'),
+      + iconFret('M9 15H31V22C31 28.5 26.5 32.5 20 32.5C13.5 32.5 9 28.5 9 22Z', 8, 32, 25.6, 1.4, 2, IC.roast, 1)
+      + `<path d="M9.2 20.8H30.8M9.6 27.6H30.4" stroke="${IC.roast}" stroke-width="0.7"/>`
+      + `<ellipse cx="20" cy="15" rx="11" ry="2.4" fill="${IC.roast}" ${O(1.4)}/>`,
   };
   return icons[key]();
 }
@@ -543,8 +639,8 @@ function journey(y, kind, o = {}) {
     ['siembra', 'Siembra', 'Nace la chapola.'],
     ['cultivo', 'Cultivo', 'Castillo a 1.950 m, cosechado a mano.'],
     ['despulpado', 'Despulpado', 'Se conserva el mucílago.'],
-    ['secado', 'Secado', 'Al sol, volteado a diario.'],
-    ['tostion', 'Tostión', 'Media, cada semana.'],
+    ['secado', 'Secado', 'Al sol, en marquesina.'],
+    ['tostion', 'Tostión', 'Cada semana.'],
     ['molienda', 'Molienda', kind === 'grano' ? 'En casa, justo antes de preparar.' : 'A pedido, según tu método.'],
     ['taza', 'Taza', 'Caña de azúcar, apanelado.'],
   ];
@@ -558,11 +654,15 @@ function journey(y, kind, o = {}) {
   const nameS = o.row ? 2.15 : o.short ? 2.3 : 2.45, capS = 2;
   stops.forEach(([key, name, cap], i) => {
     const [cx, cy] = pos[i];
+    // marco: círculo limpio con una greca circular fina por dentro, en la tinta del lote
+    const N = 28, dd = 0.55, ri = R - 0.75, P2 = (r, a) => `${r2(cx + r * Math.sin(a))} ${r2(cy - r * Math.cos(a))}`;
+    let ring = '';
+    for (let k = 0; k < N; k++) { const a0 = k * 2 * Math.PI / N, a1 = (k + 0.5) * 2 * Math.PI / N, a2 = (k + 1) * 2 * Math.PI / N; ring += (k ? 'L' : 'M') + P2(ri, a0) + 'L' + P2(ri, a1) + 'L' + P2(ri - dd, a1) + 'L' + P2(ri - dd, a2) + 'L' + P2(ri, a2); }
     s += `<circle cx="${r2(cx)}" cy="${cy}" r="${R}" fill="${paper()}" stroke="${COL.ink}" stroke-width="0.25"/>`;
-    s += `<circle cx="${r2(cx)}" cy="${cy}" r="${R - 0.8}" fill="none" stroke="${mix(COL.ink, paper(), 0.4)}" stroke-width="0.15"/>`;
+    s += `<path d="${ring}Z" fill="none" stroke="${mix(COL.field, paper(), 0.45)}" stroke-width="0.25" stroke-linejoin="miter"/>`;
     s += vignette(key, cx, cy, icon);
     const br = Math.min(2.3, R * 0.27);
-    s += `<circle cx="${r2(cx - R * 0.78)}" cy="${r2(cy - R * 0.72)}" r="${r2(br)}" fill="${COL.field}"/>`;
+    s += `<circle cx="${r2(cx - R * 0.78)}" cy="${r2(cy - R * 0.72)}" r="${r2(br)}" fill="${COL.small}"/>`;
     s += T(cx - R * 0.78, cy - R * 0.72 + br * 0.42, String(i + 1), { fam:'B', size:br * 1.22, weight:900, fill:paper(), anchor:'middle' });
     s += T(cx, cy + R + 3.4, name, { size:nameS, weight:700, anchor:'middle' });
     if (o.row) s += P(cx, cy + R + 5.9, cap, { size:1.95, anchor:'middle' }, cw7 - 0.6, 2.3).svg;
@@ -573,8 +673,133 @@ function journey(y, kind, o = {}) {
 }
 
 // REVERSO 12 × 14 cm: viaje, origen, preparación, recetas y ficha
+/* ---------- fondos de trazos geométricos ----------
+   Un solo patrón: la greca escalonada, siempre con el mismo paso, como las líneas de un billete.
+   Más dos dibujos de trazo (olla de barro y V60). Sin figuras ni símbolos, y sin atribuirlos a ningún pueblo.
+   Mezcla sólida y clara de la tinta del lote (sin transparencias); mínimos de impresión: 0,25 mm y 12 % de tono. */
+const tint = t => mix(COL.field, paper(), Math.max(0.12, t));
+const BG_SW = 0.25;
+// greca escalonada continua entre x0 y x1, con base en y
+function stepFret(x0, x1, y, st, n, col, sw = BG_SW) {
+  let d = `M${r2(x0)} ${r2(y)}`, x = x0;
+  while (x < x1) {
+    for (let i = 0; i < n && x < x1; i++) { d += `h${st}v${-st}`; x += st; }
+    d += `h${st}`; x += st;
+    for (let i = 0; i < n && x < x1; i++) { d += `v${st}h${st}`; x += st; }
+    d += `h${st}`; x += st;
+  }
+  return `<path d="${d}" fill="none" stroke="${col}" stroke-width="${Math.max(BG_SW, sw)}" stroke-linejoin="miter"/>`;
+}
+const clipRect = (x0, x1, y0, y1, g) => { const id = nid('bc'); return `<defs><clipPath id="${id}"><rect x="${r2(x0)}" y="${r2(y0)}" width="${r2(x1 - x0)}" height="${r2(y1 - y0)}"/></clipPath></defs><g clip-path="url(#${id})">${g}</g>`; };
+// franja del viaje: borde de seguridad (dos filetes con microtexto) y la greca detrás de los íconos
+// ---- franjas de motivos geométricos (como las terrazas de una pirámide): todas de trazo, en mm ----
+// cada franja ocupa de y a y + h entre x0 y x1
+const SW = `stroke-width="${BG_SW}" fill="none" stroke-linecap="square" stroke-linejoin="miter"`;
+const BANDS = {
+  // doble zigzag (chevrones)
+  chev(x0, x1, y, h, c) {
+    const p = h * 1.2; let d = '';
+    [0, h * 0.42].forEach(o => { d += `M${r2(x0)} ${r2(y + h * 0.58 + o * 0)}`; for (let x = x0, k = 0; x < x1 + p; x += p / 2, k++) d += `L${r2(x + p / 2)} ${r2(y + o + (k % 2 ? h * 0.58 : 0))}`; });
+    return `<path d="${d}" stroke="${c}" ${SW}/>`;
+  },
+  // cajas con cuadro y círculo alternados, entre dos filetes
+  box(x0, x1, y, h, c) {
+    const b = h * 0.78, m = (h - b) / 2, gap = h * 0.22; let d = `M${r2(x0)} ${r2(y)}H${r2(x1)}M${r2(x0)} ${r2(y + h)}H${r2(x1)}`, cir = '';
+    for (let x = x0 + gap, k = 0; x + b < x1; x += b + gap, k++) {
+      d += `M${r2(x)} ${r2(y + m)}h${r2(b)}v${r2(b)}h${r2(-b)}Z`;
+      const ci = b * 0.36; if (k % 2) cir += `<circle cx="${r2(x + b / 2)}" cy="${r2(y + h / 2)}" r="${r2(ci / 2 + 0.1)}" stroke="${c}" ${SW}/>`;
+      else d += `M${r2(x + b / 2 - ci / 2)} ${r2(y + h / 2 - ci / 2)}h${r2(ci)}v${r2(ci)}h${r2(-ci)}Z`;
+    }
+    return `<path d="${d}" stroke="${c}" ${SW}/>${cir}`;
+  },
+  // espirales cuadradas separadas por barras
+  spiral(x0, x1, y, h, c) {
+    const u = h / 5, cell = h * 1.1; let d = '';
+    for (let x = x0; x + cell < x1 + 0.01; x += cell) {
+      const ox = x + 0.25 * u;
+      d += `M${r2(ox + u)} ${r2(y + 2.5 * u)}h${r2(u)}v${r2(-u)}h${r2(-2 * u)}v${r2(3 * u)}h${r2(3 * u)}v${r2(-4.5 * u)}h${r2(-4 * u)}v${r2(5 * u)}`;
+      d += `M${r2(x + cell - 0.3 * u)} ${r2(y)}v${r2(h)}`;
+    }
+    return `<path d="${d}" stroke="${c}" ${SW}/>`;
+  },
+  // grupos de barras verticales y horizontales alternados
+  bars(x0, x1, y, h, c) {
+    const g = h * 1.25; let d = '';
+    for (let x = x0, k = 0; x + g < x1 + 0.01; x += g + h * 0.3, k++) {
+      if (k % 2) [0.2, 0.5, 0.8].forEach(f => { d += `M${r2(x)} ${r2(y + h * f)}h${r2(g)}`; });
+      else [0.15, 0.38, 0.62, 0.85].forEach(f => { d += `M${r2(x + g * f)} ${r2(y)}v${r2(h)}`; });
+    }
+    return `<path d="${d}" stroke="${c}" ${SW}/>`;
+  },
+  // arcos
+  arch(x0, x1, y, h, c) {
+    const wd = h * 0.85, r = wd / 2; let d = '';
+    for (let x = x0; x + wd < x1 + 0.01; x += wd + h * 0.3) d += `M${r2(x)} ${r2(y + h)}V${r2(y + r)}A${r2(r)} ${r2(r)} 0 0 1 ${r2(x + wd)} ${r2(y + r)}V${r2(y + h)}`;
+    return `<path d="${d}" stroke="${c}" ${SW}/>`;
+  },
+  // greca de llave entrelazada
+  key(x0, x1, y, h, c) { return stepFret(x0, x1, y + h, h / 3, 2, c); },
+};
+// apila franjas con filetes entre ellas, como los niveles de la pirámide
+function terraces(x0, x1, y0, y1, order, c, h = 2.6, gap = 1.1) {
+  let g = '', y = y0, i = 0;
+  while (y + h <= y1 + 0.01) {
+    const k = order[i % order.length]; g += BANDS[k](x0, x1, y, h, c);
+    y += h + gap / 2; g += `<path d="M${r2(x0)} ${r2(y)}H${r2(x1)}" stroke="${c}" ${SW}/>`; y += gap / 2; i++;
+  }
+  return g;
+}
+// franja del viaje: borde de seguridad con microtexto, chevrones arriba y cajas detrás de los íconos
+function bgJourney(x0, x1, y0, y1, cy, border) {
+  const c = tint(0.17); let g = '';
+  if (border) {
+    g += `<path d="M${x0} ${r2(y0)}H${x1}M${x0} ${r2(y0 + 2.6)}H${x1}" stroke="${c}" stroke-width="${BG_SW}"/>`;
+    g += micro(x0 + 0.8, y0 + 1.75, x1 - x0 - 1.6, LOT().microTop);
+  }
+  g += BANDS.box(x0, x1, cy - 1.6, 3.2, c);
+  g += BANDS.chev(x0, x1, cy + 2.6, 1.8, c);
+  return clipRect(x0, x1, y0 - 0.5, y1, g);
+}
+// olla de barro de trazos: contorno, cuello y vientre con franjas de motivos
+function bgPot(cx, base, H, x0, x1, y0, y1) {
+  const c = tint(0.2), c2 = tint(0.15), ib = nid('pi'), W = H * 0.86, top = base - H;
+  const nw = W * 0.36, bw = W * 0.5;
+  const pot = `M${r2(cx - nw * 1.15)} ${r2(top)}`
+    + `C${r2(cx - nw)} ${r2(top + H * 0.08)} ${r2(cx - nw * 0.9)} ${r2(top + H * 0.14)} ${r2(cx - nw * 0.95)} ${r2(top + H * 0.2)}`
+    + `C${r2(cx - W / 2 - W * 0.08)} ${r2(top + H * 0.3)} ${r2(cx - W / 2 - W * 0.06)} ${r2(top + H * 0.85)} ${r2(cx - bw * 0.55)} ${r2(base)}`
+    + `L${r2(cx + bw * 0.55)} ${r2(base)}`
+    + `C${r2(cx + W / 2 + W * 0.06)} ${r2(top + H * 0.85)} ${r2(cx + W / 2 + W * 0.08)} ${r2(top + H * 0.3)} ${r2(cx + nw * 0.95)} ${r2(top + H * 0.2)}`
+    + `C${r2(cx + nw * 0.9)} ${r2(top + H * 0.14)} ${r2(cx + nw)} ${r2(top + H * 0.08)} ${r2(cx + nw * 1.15)} ${r2(top)}`;
+  let g = `<path d="${pot}" fill="none" stroke="${c}" stroke-width="0.35"/>`;
+  g += `<ellipse cx="${cx}" cy="${r2(top)}" rx="${r2(nw * 1.15)}" ry="${r2(H * 0.04)}" fill="none" stroke="${c}" stroke-width="0.3"/>`;
+  const bands = '';
+  g += `<defs><clipPath id="${ib}"><path d="${pot}Z"/></clipPath></defs><g clip-path="url(#${ib})">${bands}</g>`;
+  return clipRect(x0, x1, y0, y1, g);
+}
+// gotero V60 de trazos: el cono escalonado en niveles de motivos, base con aro y asa
+function bgV60(cx, top, H, x0, x1, y0, y1) {
+  const c = tint(0.2), c2 = tint(0.15), ic = nid('vi');
+  const Wt = H * 1.05, Wb = H * 0.22, cone = H * 0.72, bot = top + cone;
+  const conePath = `M${r2(cx - Wt / 2)} ${r2(top)}L${r2(cx + Wt / 2)} ${r2(top)}L${r2(cx + Wb / 2)} ${r2(bot)}L${r2(cx - Wb / 2)} ${r2(bot)}Z`;
+  let g = `<path d="${conePath}" fill="none" stroke="${c}" stroke-width="0.35" stroke-linejoin="round"/>`;
+  g += `<path d="M${r2(cx - Wt / 2 - 1.2)} ${r2(top - 2.2)}H${r2(cx + Wt / 2 + 1.2)}V${r2(top)}H${r2(cx - Wt / 2 - 1.2)}Z" fill="none" stroke="${c}" stroke-width="0.3"/>`;
+  const bands = '';
+  g += `<defs><clipPath id="${ic}"><path d="${conePath}"/></clipPath></defs><g clip-path="url(#${ic})">${bands}</g>`;
+  const by = bot + H * 0.06;
+  g += `<path d="M${r2(cx - Wb)} ${r2(bot)}H${r2(cx + Wb)}M${r2(cx - Wt * 0.42)} ${r2(by)}H${r2(cx + Wt * 0.42)}M${r2(cx - Wt * 0.42)} ${r2(by + 1.4)}H${r2(cx + Wt * 0.42)}" stroke="${c}" stroke-width="0.3"/>`;
+  g += `<path d="M${r2(cx + Wt * 0.42)} ${r2(top + cone * 0.12)}c${r2(H * 0.22)} 0 ${r2(H * 0.22)} ${r2(cone * 0.5)} ${r2(-H * 0.06)} ${r2(cone * 0.52)}" fill="none" stroke="${c}" stroke-width="0.35"/>`;
+  return clipRect(x0, x1, y0, y1, g);
+}
+// fondo sutil: franjas de motivos apiladas, muy claras
+function bgSubtle(x0, x1, y0, y1) {
+  return clipRect(x0, x1, y0, y1, terraces(x0, x1, y0 + 1.2, y1 - 0.5, ['spiral', 'chev', 'box', 'key', 'bars', 'arch'], tint(0.12), 2.4, 3.2));
+}
+// borde del color del papel alrededor del texto que queda sobre los trazos
+const halo = inner => `<g stroke="${paper()}" stroke-width="0.5" stroke-linejoin="round" paint-order="stroke">${inner}</g>`;
+
 function backLabel(kind) {
-  const w = 120, h = 140; let s = sheetPaper(w, h);
+  const w = 120, h = 140; let s = sheetPaper(w, h), bg = '';
+  s += '<!--BG-->';
   s += micro(6, 7.6, w - 12, LOT().microTop);
   const Lt = LOT(), sp = Lt.journeySplit;
   s += T(5.6, sp ? 15.8 : 16.8, Lt.journeyTitle, { fam:'B', size:sp ? 7.2 : 8.2, weight:800 });
@@ -586,6 +811,8 @@ function backLabel(kind) {
     s += L((xm + 0.8 + w - 6.8) / 2, by - 1.3, sp[2], { size:1.7, fill:COL.field, weight:800, anchor:'middle' });
   }
   const j = journey(sp ? 21.4 : 19.4, kind, { w, r:6.2, short:true, row:true }); s += j.s;
+  const jy = sp ? 21.4 : 19.4;
+  bg += bgJourney(5.2, w - 5.2, sp ? jy : 17.9, jy + 13.6, jy + 7.2, !sp);
   // origen y preparación en dos columnas
   let y = j.end + 1;
   s += hair(6, y, w - 6, 0.55, 0.4);
@@ -593,8 +820,7 @@ function backLabel(kind) {
   s += vhair(mx - 2, y + 2, y + 36);
   s += T(5.6, y + 6.4, LOT().storyTitle, { fam:'B', size:5.8, weight:800, fill:COL.field });
   const st = P(6, y + 11, LOT().story, { size:2.45 }, mx - 10, 3.15);
-  s += st.svg;
-  s += T(6, st.end + 4, LOT().storyClose, { size:2.5, weight:700, fill:COL.field });
+  s += halo(st.svg + (LOT().storyClose ? T(6, st.end + 4, LOT().storyClose, { size:2.5, weight:700, fill:COL.small }) : ''));
   s += T(mx + 0.4, y + 6.4, 'PREPÁRALO', { fam:'B', size:5.8, weight:800, fill:COL.field });
   s += L(w - 6, y + 6.2, 'Base 1 : 15', { size:1.6, anchor:'end', weight:800 });
   const ms = [
@@ -604,21 +830,28 @@ function backLabel(kind) {
   ];
   ms.forEach(([n, big, det], i) => {
     const yy = y + 11 + i * 8.6;
-    s += L(mx + 0.4, yy, n, { size:1.6, weight:800, op:0.9 });
-    s += /\d/.test(big) ? T(mx + 0.2, yy + 4.6, big, { fam:'B', size:4.4, weight:800 }) : T(mx + 0.4, yy + 4.4, big, { size:2.8, weight:700 });
-    s += P(mx + 25, yy + 2.6, det, { size:2 }, w - 6 - mx - 25, 2.35).svg;
+    s += halo(L(mx + 0.4, yy, n, { size:1.6, weight:800, op:0.9 })
+      + (/\d/.test(big) ? T(mx + 0.2, yy + 4.6, big, { fam:'B', size:4.4, weight:800 }) : T(mx + 0.4, yy + 4.4, big, { size:2.8, weight:700 }))
+      + P(mx + 25, yy + 2.6, det, { size:2 }, w - 6 - mx - 25, 2.35).svg);
   });
   // recetas: QR grande a la izquierda, centrado en su franja, con el texto a la derecha
-  y = Math.max(st.end + 6.5, y + 37);
+  const y0s = y; y = Math.max(st.end + 6.5, y + 37);
+  // olla y V60 alineadas sobre la misma línea central
+  const vTop = y0s + 13, vH = 20, rimTop = vTop - 2.2, vBase = vTop + vH * 0.72 + vH * 0.06 + 1.4;
+  const potH = 27, potMid = (rimTop + vBase) / 2; // olla más grande, centrada en la misma línea que la V60
+  bg += bgPot(mx - 17, potMid + potH * 0.52, potH, 5.2, mx - 2.6, y0s + 0.5, y - 0.5);
+  bg += bgV60(w - 19.5, vTop, vH, mx - 1.4, w - 5.2, y0s + 0.5, y - 0.5);
   s += hair(6, y, w - 6, 0.55, 0.4);
   const q = 31, qx = 5.2; s += qr(qx, y + 0.6, q, S.qr, COL.ink);
   const yc = y + 0.6 + q / 2, rx = qx + q + 2;
-  s += LOT().premium ? T(rx, yc - 6.4, 'MÁS DE 50 RECETAS', { fam:'B', size:4.6, weight:800 }) : T(rx, yc - 6.4, 'MÁS DE 50 RECETAS', { fam:'B', size:6.4, weight:800, fill:COL.field });
+  const r0 = s.length;
+  s += T(rx, yc - 6.4, 'MÁS DE 50 RECETAS', { fam:'B', size:5.6, weight:800, fill:COL.field });
   s += T(rx, yc - 2.2, 'Escanea el código y prepara tu café como nunca antes.', { size:2.2, weight:500 });
   s += hair(rx, yc + 0.6, w - 6, 0.3, 0.2);
-  s += L(rx, yc + 4.4, 'Pedidos', { size:1.6, fill:COL.field, weight:800 });
+  s += L(rx, yc + 4.4, 'Pedidos', { size:1.6, fill:COL.small, weight:800 });
   s += T(rx, yc + 8.2, 'WhatsApp 321 636 3596', { size:2.6, weight:700 });
-  s += T(rx, yc + 11.6, 'cumbrecafe.shop', { size:2.1, weight:600 });
+  s += T(rx, yc + 11.6, 'cumbrecafe.shop  ·  @cumbre.cafe', { size:2.1, weight:600 });
+  s = s.slice(0, r0) + halo(s.slice(r0));
   // ficha legal en dos columnas
   y += q + 2.2;
   s += hair(6, y, w - 6, 0.3, 0.2);
@@ -627,6 +860,7 @@ function backLabel(kind) {
     [['Conservación', 'Sin aire, en lugar fresco, seco y sin luz.'], ['Responsable', S.resp || '[pendiente]', 2]],
   ];
   let yy = y, end = y;
+  const f0 = s.length;
   cols.forEach((col, ci) => {
     let cy = y + 3.4; const x = 6 + ci * (half + 2);
     col.forEach(([k, v, min]) => {
@@ -637,6 +871,10 @@ function backLabel(kind) {
     end = Math.max(end, cy);
   });
   yy = end;
+  // ficha: las mismas franjas de motivos, muy claras, con el texto protegido por el borde de papel
+  s = s.slice(0, f0) + halo(s.slice(f0));
+  bg += clipRect(5.2, w - 5.2, y + 0.5, h - 5.2, terraces(5.2, w - 5.2, y + 1.4, h - 5.4, ['key', 'box', 'chev', 'bars', 'spiral', 'arch'], tint(0.12), 2.4, 3.2));
+  s = s.replace('<!--BG-->', bg);
   return { w, h, s, end: yy - 3.3 };
 }
 
@@ -692,6 +930,12 @@ function testSheet() {
   s += sec(206, 'Roseta y microtexto');
   s += rosette(X + 15, 225, 14, 0.9) + rosette(X + 55, 225, 19, 0.9);
   s += micro(X, 251, 92, LOT().microTop);
+  // trazos de fondo claros sobre el papel: ver si se pierden o salen punteados
+  s += T(X, 254.4, 'Trazos de fondo: tono 8 · 12 · 16 · 20 %  ×  grosor 0,18 · 0,25 · 0,35 mm', { size:1.8, weight:600 });
+  s += `<rect x="${X}" y="255.4" width="92" height="9" fill="${paper()}"/>`;
+  [0.08, 0.12, 0.16, 0.2].forEach((t, i) => [0.18, 0.25, 0.35].forEach((sw, j) => {
+    s += `<path d="${stepFret(X + 1 + i * 23, X + 22 + i * 23, 258.4 + j * 2.6, 0.7, 2, mix(COL.field, paper(), t), sw).match(/d="([^"]+)"/)[1]}" fill="none" stroke="${mix(COL.field, paper(), t)}" stroke-width="${sw}"/>`;
+  }));
   // piezas reales a 100 %
   s += place(front(), 110, 8) + place(stamp('grano'), 106, 162) + place(stamp('molido'), 160, 162);
   s += T(110, 219, 'Compara estas piezas con la pantalla y sobre la bolsa.', { size:2.2 });
@@ -703,7 +947,10 @@ function testSheet() {
 function sheet() {
   if (S.sheet === 'prueba') return testSheet();
   const X = 5.95, Y = 6; let s = `<rect width="215.9" height="279.4" fill="#fff"/>`;
-  if (S.sheet === 'frentes') {
+  if (S.sheet === 'gracias') {
+    // dos columnas × nueve filas, canales de 4 mm para el corte a mano
+    for (let r = 0; r < 9; r++) for (let c = 0; c < 2; c++) s += place(thanks(), X + c * 104, Y + r * 29);
+  } else if (S.sheet === 'frentes') {
     s += place(front(), X, Y) + place(front(), X + 104, Y);
     for (let r = 0; r < 2; r++) for (let c = 0; c < 3; c++) s += place(stamp(kindAt(r, 2)), X + c * 54, Y + 154 + r * 54);
   } else {
@@ -712,7 +959,7 @@ function sheet() {
     for (let r = 0; r < 4; r++) s += place(stamp(kindAt(r, 4)), X + 148, Y + r * 54);
   }
   s += `<path d="M${X} 271v2M${X} 272h50M${X+50} 271v2" stroke="#000" stroke-width="0.2" fill="none"/>`;
-  s += `<text x="${X + 53}" y="272.8" font-family="Arial, sans-serif" font-size="2.2" fill="#444">Control de escala: esta línea debe medir 50 mm. Imprime al 100 % (tamaño real). ${{frentes:'Frentes · 2 bolsas', reversos:'Reversos · 2 bolsas'}[S.sheet]} · ${{grano:'en grano', molido:'molido', mixta:'grano y molido'}[S.stub]} · ${S.peso} g</text>`;
+  s += `<text x="${X + 53}" y="272.8" font-family="Arial, sans-serif" font-size="2.2" fill="#444">Control de escala: esta línea debe medir 50 mm. Imprime al 100 % (tamaño real). ${S.sheet === 'gracias' ? 'Gracias · 18 sellos de 100 × 25 mm' : `${{frentes:'Frentes · 2 bolsas', reversos:'Reversos · 2 bolsas'}[S.sheet]} · ${{grano:'en grano', molido:'molido', mixta:'grano y molido'}[S.stub]} · ${S.peso} g`}</text>`;
   return { w: 215.9, h: 279.4, s };
 }
 
@@ -722,6 +969,7 @@ const PIECES = () => [
   { key:'desprendible-molido', name:'Desprendible molido', face:'Frontal, junto al billete · bolsa de molido · marca la molienda con esfero', p: stamp('molido') },
   { key:'reverso-grano', name:'Reverso grano', face:'Cara trasera · bolsa de grano', p: backLabel('grano') },
   { key:'reverso-molido', name:'Reverso molido', face:'Cara trasera · bolsa de molido', p: backLabel('molido') },
+  { key:'gracias', name:'Sello Muchas gracias', face:'Cierre de la bolsa de entrega · dobla por la perforación · tinta violeta para cualquier lote', p: thanks() },
 ];
 
 /* ---------- fuentes embebidas para el .svg descargado ---------- */
@@ -811,7 +1059,8 @@ function render() {
     ['svg', 'png', 'jpg'].forEach(t => {
       const b = document.createElement('button'); b.className = 'sec'; b.textContent = '.' + t;
       b.setAttribute('aria-label', `Descargar ${name} en .${t}`);
-      b.onclick = () => t === 'svg' ? download(`cumbre-${S.lot}-${key}-${p.w}x${p.h}mm`, p) : downloadImage(`cumbre-${S.lot}-${key}-${p.w}x${p.h}mm`, p, t);
+      const fn = `cumbre-${key === 'gracias' ? '' : S.lot + '-'}${key}-${p.w}x${p.h}mm`;
+      b.onclick = () => t === 'svg' ? download(fn, p) : downloadImage(fn, p, t);
       row.appendChild(b);
     });
     card.appendChild(row); grid.appendChild(card);
@@ -823,7 +1072,7 @@ $('lot').addEventListener('input', () => { $('resp').value = LOTS[$('lot').value
 $('dlSheet').onclick = () => { read(); download(`cumbre-${S.lot}-hoja-${S.sheet}-${S.peso}g-carta`, sheet()); };
 $('dlSheetPng').onclick = () => { read(); downloadImage(`cumbre-${S.lot}-hoja-${S.sheet}-${S.peso}g-carta`, sheet(), 'png'); };
 $('dlSheetJpg').onclick = () => { read(); downloadImage(`cumbre-${S.lot}-hoja-${S.sheet}-${S.peso}g-carta`, sheet(), 'jpg'); };
-const SHEET_NAMES = { frentes:'frentes', reversos:'reversos', prueba:'prueba-calidad' };
+const SHEET_NAMES = { frentes:'frentes', reversos:'reversos', gracias:'gracias', prueba:'prueba-calidad' };
 async function printSheet(kind) {
   const prev = $('sheet').value;
   if (kind) { $('sheet').value = kind; }

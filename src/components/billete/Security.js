@@ -1,97 +1,239 @@
-// Primitivas de impresión de seguridad: rosetas de guilloche, campos de
-// líneas onduladas y bordes de microtexto. Todo es SVG generado una sola vez
+// Primitivas de impresión de seguridad: medallón y campos de trazos geométricos (los de la
+// etiqueta impresa) y bordes de microtexto. Todo es SVG generado una sola vez
 // (sin imágenes), así el billete se ve completo aunque la red sea lenta.
 
 import { memo, useId } from "react";
 
 const round = (n) => Math.round(n * 100) / 100;
 
-/** Curva hipotrocoide cerrada, base de una roseta de guilloche. */
-function hypotrochoid(R, r, d, cx, cy, steps = 720, turnsHint) {
-  const k = (R - r) / r;
-  let d0 = "";
-  // Se recorre suficientes vueltas para cerrar la figura.
-  const turns = turnsHint || r / gcd(R, r);
-  const total = Math.PI * 2 * turns;
-  for (let i = 0; i <= steps * turns; i++) {
-    const t = (i / (steps * turns)) * total;
-    const x = cx + (R - r) * Math.cos(t) + d * Math.cos(k * t);
-    const y = cy + (R - r) * Math.sin(t) - d * Math.sin(k * t);
-    d0 += (i === 0 ? "M" : "L") + round(x) + " " + round(y);
+// ── Trazos geométricos ───────────────────────────────────────────────────
+// Los mismos de la etiqueta impresa: greca escalonada, chevrones, cajas con punto, espirales
+// cuadradas, barras y arcos, apilados como las terrazas de una pirámide. Solo trazo y en la tinta
+// del lote; sin figuras ni símbolos, y sin atribuirlos a ningún pueblo.
+
+/** Greca escalonada continua de ancho w con base en y: n escalones, paso st. Período (n+1)·2·st. */
+function stepFret(w, y, st, n) {
+  let d = `M0 ${y}`;
+  let x = 0;
+  while (x < w) {
+    for (let i = 0; i < n && x < w; i++) {
+      d += `h${st}v${-st}`;
+      x += st;
+    }
+    d += `h${st}`;
+    x += st;
+    for (let i = 0; i < n && x < w; i++) {
+      d += `v${st}h${st}`;
+      x += st;
+    }
+    d += `h${st}`;
+    x += st;
   }
-  return d0 + "Z";
+  return d;
 }
 
-function gcd(a, b) {
-  return b === 0 ? a : gcd(b, a % b);
-}
+// Franjas de un tile de 96 de ancho: cada período divide 96, así el patrón se repite sin cortes.
+const BANDS = {
+  // doble zigzag
+  chev: (y, h) => {
+    let d = "";
+    [0, h * 0.42].forEach((o) => {
+      d += `M0 ${round(y + h * 0.58 + o * 0)}`;
+      for (let x = 0, k = 0; x < 96; x += 6, k++) d += `L${x + 6} ${round(y + o * 0.6 + (k % 2 ? 0 : h * 0.58))}`;
+    });
+    return d;
+  },
+  // cajas con cuadro y con punto, alternadas, entre dos filetes (el punto se dibuja como cuadro chico)
+  box: (y, h) => {
+    const b = h * 0.66;
+    const m = (h - b) / 2;
+    let d = `M0 ${y}H96M0 ${y + h}H96`;
+    for (let x = 2, k = 0; x < 96; x += 16, k++) {
+      d += `M${round(x + 3)} ${round(y + m)}h${round(b)}v${round(b)}h${round(-b)}Z`;
+      const c = b * 0.34;
+      const cx = x + 3 + b / 2;
+      const cy = y + h / 2;
+      if (k % 2) d += `M${round(cx - c / 2)} ${round(cy - c / 2)}h${round(c)}v${round(c)}h${round(-c)}Z`;
+      else d += `M${round(cx - 0.6)} ${round(cy)}h1.2`;
+    }
+    return d;
+  },
+  // espirales cuadradas separadas por barras
+  spiral: (y, h) => {
+    const u = h / 5;
+    let d = "";
+    for (let x = 0; x < 96; x += 16) {
+      const ox = x + 2;
+      d += `M${round(ox + 2 * u)} ${round(y + 2.5 * u)}h${round(u)}v${round(-u)}h${round(-2 * u)}v${round(3 * u)}h${round(3 * u)}v${round(-4.5 * u)}h${round(-4 * u)}v${round(5 * u)}`;
+      d += `M${x + 15} ${y}v${h}`;
+    }
+    return d;
+  },
+  // greca de llave
+  key: (y, h) => stepFret(96, y + h, h / 3, 2),
+  // grupos de barras verticales y horizontales alternados
+  bars: (y, h) => {
+    let d = "";
+    for (let x = 0, k = 0; x < 96; x += 12, k++) {
+      const fs = k % 2 ? [0.2, 0.5, 0.8] : [0.2, 0.4, 0.6, 0.8];
+      for (const f of fs) d += k % 2 ? `M${x + 1} ${round(y + h * f)}h10` : `M${round(x + 1 + 10 * f)} ${y}v${h}`;
+    }
+    return d;
+  },
+  // arcos
+  arch: (y, h) => {
+    const wd = 10;
+    const r = wd / 2;
+    let d = "";
+    for (let x = 3; x < 96; x += 16) d += `M${x} ${y + h}V${y + r}A${r} ${r} 0 0 1 ${x + wd} ${y + r}V${y + h}`;
+    return d;
+  },
+};
 
-// Rosetas precalculadas (se generan al cargar el módulo, una sola vez).
-// Cada curva se escala para que su radio máximo (R - r + d) quepa dentro
-// de la roseta: 104, 90 y 70 unidades sobre un lienzo de 240.
-function fitted(R, r, d, target) {
-  const k = target / (R - r + d);
-  return hypotrochoid(R * k, r * k, d * k, 120, 120, 90, r / gcd(R, r));
-}
+const BAND_H = 12;
+const BAND_GAP = 7;
+const ORDER = ["spiral", "chev", "box", "key", "bars", "arch"];
+// Tile de terrazas: seis franjas con un filete entre cada una.
+const TILE_H = ORDER.length * (BAND_H + BAND_GAP);
+const TERRACE_PATH = ORDER.map((k, i) => {
+  const y = i * (BAND_H + BAND_GAP) + BAND_GAP / 2;
+  return BANDS[k](y, BAND_H) + `M0 ${round(y + BAND_H + BAND_GAP / 2)}H96`;
+}).join("");
 
-const ROSETTE_PATHS = [fitted(100, 7, 62, 104), fitted(100, 9, 44, 90), fitted(80, 11, 30, 70)];
-
-export const Rosette = memo(function Rosette({ className = "" }) {
+/**
+ * Campo de trazos: franjas de motivos apiladas que llenan su contenedor sin deformarse.
+ * Hereda el color (currentColor); la opacidad la pone el CSS de cada superficie.
+ * `scale` agranda el dibujo sin cambiar el grosor del trazo.
+ */
+export const Terraces = memo(function Terraces({ className = "", scale = 1 }) {
+  const id = useId().replace(/:/g, "");
   return (
-    <svg className={className} viewBox="0 0 240 240" aria-hidden="true" focusable="false">
-      {ROSETTE_PATHS.map((d, i) => (
-        <path
-          key={i}
-          d={d}
-          fill="none"
-          stroke={i === 1 ? "var(--ink2, currentColor)" : "currentColor"}
-          strokeWidth={i === 0 ? 0.45 : 0.35}
-          opacity={i === 0 ? 0.9 : 0.6}
-        />
-      ))}
-      <circle cx="120" cy="120" r="112" fill="none" stroke="currentColor" strokeWidth="0.6" />
-      <circle cx="120" cy="120" r="116" fill="none" stroke="currentColor" strokeWidth="0.3" />
+    <svg className={className} width="100%" height="100%" aria-hidden="true" focusable="false">
+      <defs>
+        <pattern
+          id={`tr-${id}`}
+          width={96 * scale}
+          height={TILE_H * scale}
+          patternUnits="userSpaceOnUse"
+          viewBox={`0 0 96 ${TILE_H}`}
+        >
+          <path
+            d={TERRACE_PATH}
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={1 / scale}
+            strokeLinecap="square"
+            strokeLinejoin="miter"
+          />
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill={`url(#tr-${id})`} />
     </svg>
   );
 });
 
-/** Campo de ondas entrelazadas, como el fondo de un billete. */
-function wavePaths(width, height, rows, amp, freq, phaseShift) {
-  const out = [];
-  for (let r = 0; r < rows; r++) {
-    const y0 = (r + 0.5) * (height / rows);
-    let d = "";
-    for (let x = 0; x <= width; x += 6) {
-      const y = y0 + amp * Math.sin((x / width) * Math.PI * 2 * freq + r * phaseShift);
-      d += (x === 0 ? "M" : "L") + x + " " + round(y);
-    }
-    out.push(d);
-  }
-  return out;
-}
-
-const WAVES_A = wavePaths(1200, 400, 34, 9, 5, 0.42);
-const WAVES_B = wavePaths(1200, 400, 34, 9, 5, -0.42);
-
-export const WaveField = memo(function WaveField({ className = "" }) {
+/** Una sola franja de motivos a lo ancho (greca, cajas o chevrones), como borde de sección. */
+export const FretBand = memo(function FretBand({ kind = "key", className = "", weight = 1.4 }) {
+  const id = useId().replace(/:/g, "");
   return (
-    <svg
-      className={className}
-      viewBox="0 0 1200 400"
-      preserveAspectRatio="none"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <g fill="none" stroke="currentColor" strokeWidth="0.5" vectorEffect="non-scaling-stroke">
-        {WAVES_A.map((d, i) => (
-          <path key={"a" + i} d={d} />
-        ))}
-        {WAVES_B.map((d, i) => (
-          <path key={"b" + i} d={d} opacity="0.55" />
-        ))}
+    <svg className={className} width="100%" height={BAND_H + 2} aria-hidden="true" focusable="false">
+      <defs>
+        <pattern id={`fb-${id}`} width="96" height={BAND_H + 2} patternUnits="userSpaceOnUse">
+          <path d={BANDS[kind](1, BAND_H)} fill="none" stroke="currentColor" strokeWidth={weight} strokeLinejoin="miter" />
+        </pattern>
+      </defs>
+      <rect width="100%" height={BAND_H + 2} fill={`url(#fb-${id})`} />
+    </svg>
+  );
+});
+
+// Medallón (reemplaza la roseta de guilloche, igual que en la etiqueta): anillos concéntricos de
+// greca escalonada polar, cajas con punto en la segunda tinta, doble chevrón y rombos escalonados.
+const TAU = Math.PI * 2;
+const C = 120;
+const P = (r, a) => `${round(C + r * Math.sin(a))} ${round(C - r * Math.cos(a))}`;
+
+function polarFret(ro, ri, N) {
+  const rm = (ro + ri) / 2;
+  let d = "";
+  for (let k = 0; k < N; k++) {
+    const a0 = (k * TAU) / N;
+    const a1 = ((k + 0.33) * TAU) / N;
+    const a2 = ((k + 0.66) * TAU) / N;
+    const a3 = ((k + 1) * TAU) / N;
+    d += (k ? "L" : "M") + P(ro, a0) + "L" + P(ro, a1) + "L" + P(rm, a1) + "L" + P(rm, a2) + "L" + P(ri, a2) + "L" + P(ri, a3) + "L" + P(ro, a3);
+  }
+  return d + "Z";
+}
+function chevRing(ra, rb, N) {
+  let d = "";
+  for (let k = 0; k <= N; k++) d += (k ? "L" : "M") + P(k % 2 ? rb : ra, (k * TAU) / N);
+  return d;
+}
+function steppedRhombus(r) {
+  const n = 4;
+  const st = round(r / n);
+  let p = `M${C} ${round(C - r)}`;
+  for (let i = 0; i < n; i++) p += `h${st}v${st}`;
+  for (let i = 0; i < n; i++) p += `v${st}h${-st}`;
+  for (let i = 0; i < n; i++) p += `h${-st}v${-st}`;
+  for (let i = 0; i < n; i++) p += `v${-st}h${st}`;
+  return p + "Z";
+}
+const BOXES = Array.from({ length: 28 }, (_, k) => {
+  const a = ((k + 0.5) * TAU) / 28;
+  return { x: round(C + 84 * Math.sin(a)), y: round(C - 84 * Math.cos(a)), deg: round((a * 180) / Math.PI) };
+});
+const MEDAL = {
+  fretOuter: polarFret(110, 98, 40),
+  fretInner: polarFret(57, 49, 28),
+  chevA: chevRing(74, 66, 48),
+  chevB: chevRing(68, 60, 48),
+  rhombi: [40, 28, 16].map(steppedRhombus).join(""),
+};
+
+export const Rosette = memo(function Rosette({ className = "" }) {
+  return (
+    <svg className={className} viewBox="0 0 240 240" aria-hidden="true" focusable="false">
+      <g fill="none" stroke="currentColor" strokeLinejoin="miter">
+        <circle cx={C} cy={C} r="116" strokeWidth="0.9" />
+        <circle cx={C} cy={C} r="113" strokeWidth="0.45" />
+        <path d={MEDAL.fretOuter} strokeWidth="0.7" />
+        <circle cx={C} cy={C} r="94" strokeWidth="0.45" opacity="0.7" />
+        <g stroke="var(--ink2, currentColor)" opacity="0.8">
+          {BOXES.map((b, i) => (
+            <g key={i} transform={`rotate(${b.deg} ${b.x} ${b.y})`}>
+              <rect x={b.x - 4} y={b.y - 4} width="8" height="8" strokeWidth="0.6" />
+              <circle cx={b.x} cy={b.y} r="1.1" fill="var(--ink2, currentColor)" stroke="none" />
+            </g>
+          ))}
+        </g>
+        <circle cx={C} cy={C} r="77" strokeWidth="0.45" opacity="0.7" />
+        <path d={MEDAL.chevA} strokeWidth="0.6" />
+        <path d={MEDAL.chevB} strokeWidth="0.45" opacity="0.7" />
+        <path d={MEDAL.fretInner} strokeWidth="0.6" />
+        <path d={MEDAL.rhombi} strokeWidth="0.6" />
       </g>
     </svg>
   );
+});
+
+/** Aro de greca escalonada fina, para el borde interior de los medallones del viaje. */
+const RING = polarFret(116, 104, 30);
+export const FretRing = memo(function FretRing({ className = "" }) {
+  return (
+    <svg className={className} viewBox="0 0 240 240" aria-hidden="true" focusable="false">
+      <path d={RING} fill="none" stroke="currentColor" strokeWidth="3" strokeLinejoin="miter" />
+    </svg>
+  );
+});
+
+/**
+ * Campo del fondo de color (antes ondas de guilloche): ahora las terrazas de trazos geométricos.
+ * Se conserva el nombre para que todas las páginas lo hereden sin cambios.
+ */
+export const WaveField = memo(function WaveField({ className = "" }) {
+  return <Terraces className={className} scale={1.5} />;
 });
 
 /**

@@ -2,10 +2,12 @@
 
 import { IoLogoWhatsapp } from "react-icons/io";
 import { SERIES, formatCOP, whatsappUrl } from "../../data/catalog";
-import { Rosette, Star } from "./Security";
+import { Rosette, Star, Terraces } from "./Security";
+import { useAvailability } from "../../availability";
 
 export default function Reverso({ active, onSelect }) {
   const serie = SERIES.find((s) => s.id === active);
+  const isOut = useAvailability();
   const { protocol } = serie;
 
   const goToTicket = (id, source) => {
@@ -17,6 +19,7 @@ export default function Reverso({ active, onSelect }) {
   return (
     <section className="reverso" id="proceso" aria-labelledby="reverso-title">
       <span id="section3" className="anchor-alias" aria-hidden="true" />
+      <Terraces className="field-terraces" scale={1.5} />
       <div className="reverso-inner">
         <div className="reverso-head">
           <h2 id="reverso-title" className="reverso-title">
@@ -97,11 +100,11 @@ export default function Reverso({ active, onSelect }) {
                       </span>
                     )}
                   </th>
-                  <td>{s.perfil}</td>
+                  <td>{isOut(s.id) ? <span className="row-out">Agotado por ahora</span> : s.perfil}</td>
                   <td className="num">{formatCOP(s.sizes[0].price)}</td>
                   <td className="action">
                     <button type="button" className="row-button" onClick={(e) => goToTicket(s.id, e.detail === 0 ? "keyboard" : "pointer")}>
-                      {s.id === active ? "Seleccionado" : "Ver este lote"}
+                      {s.id === active ? "Volver a este café" : "Ver este lote"}
                     </button>
                   </td>
                 </tr>
@@ -109,7 +112,8 @@ export default function Reverso({ active, onSelect }) {
             </tbody>
           </table>
           <p className="fine">
-            Precios por 250 g. Todos en variedad Castillo, tostión media, en grano o molidos a pedido.{" "}
+            Precios por 250 g, en grano o molidos a pedido. Los lotes 01 a 04 son de nuestra finca, variedad Castillo y
+            tostión media; el 05, Geisha, es una edición limitada de otro productor.{" "}
             {SERIES.filter((s) => s.badge).map((s) => (
               <span key={s.id} className="fine-badge">
                 <Star className="row-badge-star" /> {s.badge}.

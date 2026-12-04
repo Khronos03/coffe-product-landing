@@ -51,16 +51,14 @@ export default function ConsentBanner() {
   return (
     <section ref={ref} className="consent" aria-labelledby="consent-title">
       <h2 className="consent-title" id="consent-title">
-        Este sitio web utiliza cookies
+        Cookies de análisis
       </h2>
       <p className="consent-text">
-        Utilizamos cookies de análisis de terceros (Google Analytics) para conocer cómo se usa el sitio y mejorar tu
-        experiencia. Puedes aceptarlas o rechazarlas, y cambiar tu elección en cualquier momento. Más información en
-        nuestra{" "}
+        Usamos Google Analytics (un tercero) para saber cómo se usa el sitio y mejorarlo. Acéptalas o recházalas;
+        puedes cambiarlo cuando quieras.{" "}
         <Link to="/privacidad" className="consent-link">
           Política de privacidad y cookies
         </Link>
-        .
       </p>
       {current && (
         <p className="consent-current">

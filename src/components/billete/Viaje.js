@@ -5,6 +5,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { viajeIcon } from "./viajeIcons";
+import { FretRing } from "./Security";
 
 const steps = () => [
   { key: "siembra", title: "Siembra", text: "Nace la chapola en el germinador de la finca." },
@@ -62,12 +63,14 @@ export default function Viaje() {
           </p>
         </div>
 
+        <div className="viaje-route-wrap">
         {/* role="list": Safari deja de anunciar como lista un <ol> sin viñetas */}
         {/* eslint-disable-next-line jsx-a11y/no-redundant-roles */}
         <ol className="viaje-route" role="list">
           {steps().map(({ key, title, text }, i) => (
             <li key={key} className="viaje-step" style={{ "--i": i }}>
               <span className="viaje-medal" aria-hidden="true">
+                <FretRing className="viaje-ring" />
                 <svg className="viaje-art" viewBox="0 0 40 40" focusable="false" dangerouslySetInnerHTML={ART[key]} />
                 <span className="viaje-badge">{i + 1}</span>
               </span>
@@ -76,6 +79,7 @@ export default function Viaje() {
             </li>
           ))}
         </ol>
+        </div>
 
         <div className="viaje-actions">
           <a className="viaje-cta" href="#serie">
